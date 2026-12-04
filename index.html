@@ -1065,7 +1065,7 @@ function collect(){
   }
   S.active = null; F = null;
   renderAll(); renderIdle(); save();
-  setTimeout(checkProgress, 500);
+  checkProgress();
 }
 function checkProgress(){
   if (F || $('#modal').classList.contains('on')) return;
@@ -1083,7 +1083,7 @@ function checkProgress(){
 }
 
 /* ---------------- игровой цикл ---------------- */
-let last = performance.now(), saveT = 0;
+let last = performance.now(), saveT = 0, progT = 1;
 function loop(now){
   const dt = Math.min(.1, (now - last)/1000); last = now;
   if (S){
@@ -1091,6 +1091,7 @@ function loop(now){
     updateFurnace(dt);
     if (F) updateForge(dt);
     tickCoins(dt);
+    progT -= dt; if (progT <= 0){ progT = .5; if (!F) checkProgress(); }
     saveT += dt; if (saveT > 4){ saveT = 0; save(); }
   }
   FX.update(dt);
@@ -1157,7 +1158,7 @@ function showTitle(){
   modal(`<div class="hero">${sceneSVG(null, true)}</div><div class="tbody">
     <h1>КОВАЛЬ</h1><div class="tag2">Кузница медведя: от деревенских гвоздей до молота легенд</div>
     <p>Раздувайте меха, бейте молотом в такт и закаляйте металл. Выполняйте заказы жителей, улучшайте кузницу и пройдите путь от лесной деревни до горных вершин.</p>
-    <div class="feat"><span>4 главы</span><span>37 сюжетных заказов</span><span>6 металлов</span><span>7 улучшений</span><span>~40 минут игры</span></div>
+    <div class="feat"><span>4 главы</span><span>37 сюжетных заказов</span><span>6 металлов</span><span>7 улучшений</span><span>30–40 минут игры</span></div>
     <div class="btns">${has ? `<button class="btn big gold" data-act="continue" data-primary="1">Продолжить</button><button class="btn big sec" data-act="newgame">Новая игра</button>` : `<button class="btn big gold" data-act="newgame" data-primary="1">Начать играть</button>`}<button class="btn big sec" data-act="howto">Как играть</button></div>
     </div>`, 'title');
 }
