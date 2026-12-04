@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Коваль — onepager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Rubik,system-ui,sans-serif;background:#120c09;color:#f4e7d8;line-height:1.5;-webkit-font-smoothing:antialiased}
+.page{max-width:1000px;margin:24px auto;padding:36px 40px;border-radius:24px;background:linear-gradient(180deg,#2a1d16,#1b130f);border:1px solid rgba(255,170,100,.18);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+h1,h2,.d{font-family:Unbounded,Rubik,sans-serif}
+header{display:flex;gap:22px;align-items:center;margin-bottom:22px}
+header svg{width:84px;height:84px;flex:none}
+h1{font-size:38px;font-weight:800;letter-spacing:.1em;background:linear-gradient(180deg,#fff0c8,#ffa64a 55%,#d4471a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:#e3cdb8;font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.meta span{font-size:12.5px;padding:4px 11px;border-radius:20px;background:rgba(255,170,100,.08);border:1px solid rgba(255,170,100,.2);color:#ffd9b0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.box.wide{grid-column:1/-1}
+h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#ffb347;margin-bottom:8px}
+p,li{font-size:14.5px;color:#e6d3c1}
+ul{padding-left:18px;display:grid;gap:4px}
+b{color:#fff}
+.loop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+.loop span{padding:6px 11px;border-radius:11px;background:linear-gradient(180deg,#ff9a4a,#e0561c);color:#fff;font-weight:600;font-size:13px}
+.loop span.alt{background:linear-gradient(180deg,#ffe08a,#e2a227);color:#3a2103}
+.loop i{color:#b59a83;font-style:normal}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td{padding:5px 8px;border-top:1px solid rgba(255,255,255,.06);vertical-align:top;color:#e6d3c1}
+td:first-child{white-space:nowrap;color:#ffd9b0;font-weight:600;width:110px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.cta a{display:inline-block;padding:11px 18px;border-radius:13px;font-weight:600;text-decoration:none;color:#3a2103;background:linear-gradient(180deg,#ffe08a,#e2a227)}
+.cta a.sec{color:#f0dcc6;background:#2f2119;border:1px solid rgba(255,170,100,.25)}
+@media (max-width:760px){.page{margin:0;border-radius:0;padding:24px 18px}.grid{grid-template-columns:1fr}h1{font-size:28px}header svg{width:60px;height:60px}}
+@media print{body{background:#fff}.page{box-shadow:none;margin:0;max-width:none}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <svg viewBox="320 40 110 100"><circle cx="342" cy="70" r="14" fill="#7e4f2e"/><circle cx="342" cy="70" r="7" fill="#c48b5e"/><circle cx="402" cy="70" r="14" fill="#7e4f2e"/><circle cx="402" cy="70" r="7" fill="#c48b5e"/><circle cx="372" cy="98" r="40" fill="#8a5a36"/><path d="M334 86q38-26 76 0l-2-9q-36-26-72 0z" fill="#c0392b"/><ellipse cx="372" cy="115" rx="20" ry="14" fill="#d9a675"/><ellipse cx="356" cy="93" rx="4.5" ry="5.5" fill="#1c120c"/><ellipse cx="388" cy="93" rx="4.5" ry="5.5" fill="#1c120c"/><circle cx="357.6" cy="91" r="1.6" fill="#fff"/><circle cx="389.6" cy="91" r="1.6" fill="#fff"/><ellipse cx="372" cy="107" rx="8" ry="6" fill="#2a1a12"/></svg>
+    <div>
+      <h1>КОВАЛЬ</h1>
+      <div class="lead">Уютная кузнечная игра: медведь-кузнец выполняет заказы деревни, города, королевского двора и горных духов. Каждая вещь куётся вручную, в три коротких скилл-этапа.</div>
+      <div class="meta"><span>Жанр: казуальный крафт-симулятор с таймингом</span><span>Браузер · HTML5</span><span>Сессия 20–40 с</span><span>Прототип ~40 мин</span></div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="box wide">
+      <h2>Идея</h2>
+      <p>«Повар-симулятор», только про кузницу. Простое и тактильное действие — ударить молотом в нужный момент — обёрнуто в тёплую сказочную историю. Игрок растёт от деревенских гвоздей до легендарного мифрилового молота. Герой — медведь Коваль (по-украински «коваль» значит «кузнец»): маскот, которого легко узнать и запомнить.</p>
+    </div>
+
+    <div class="box wide">
+      <h2>Что делает игрок — игровой цикл</h2>
+      <div class="loop"><span class="alt">Заказ</span><i>→</i><span>Слитки в плавильне</span><i>→</i><span>Нагрев</span><i>→</i><span>Ковка</span><i>→</i><span>Закалка</span><i>→</i><span class="alt">1–5 ★, монеты, репутация</span><i>→</i><span class="alt">Улучшения и новые главы</span></div>
+      <ul style="margin-top:10px">
+        <li><b>Нагрев:</b> удерживая кнопку, раздувать меха и держать жар в золотой зоне. Перегрев портит металл.</li>
+        <li><b>Ковка:</b> 3–9 ударов по ритму. Маркер ускоряется, зона прыгает, центр зоны — идеальный удар с искрами и вибрацией.</li>
+        <li><b>Закалка:</b> одно точное нажатие, пока металл остывает.</li>
+        <li><b>Мета:</b> руда и плавка (тайминг печи), 7 веток улучшений, подмастерье-автоматизатор, рост по репутации.</li>
+      </ul>
+    </div>
+
+    <div class="box">
+      <h2>Чем выделяется</h2>
+      <ul>
+        <li>Не idle-кликер: результат зависит от мастерства, а не от ожидания.</li>
+        <li>Три разных микро-навыка в одном предмете дают разнообразие без перегруза.</li>
+        <li>Сильный маскот и сказочный сеттинг. В СНГ это узнаваемо, на Западе свежо.</li>
+        <li>Каждый металл меняет «ощущение» ковки: у мифрила узкие зоны и быстрый ритм.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>Почему интересно</h2>
+      <ul>
+        <li>Мгновенная сочная отдача: искры, звон, тряска, звёзды, летящие монеты.</li>
+        <li>Понятная цель «ещё один заказ»: у каждого заказчика своя короткая история.</li>
+        <li>Чувство роста: от 1★ гвоздей до 5★ короны и легендарного молота.</li>
+        <li>Короткие сессии хорошо подходят для мобильных и браузерных платформ.</li>
+      </ul>
+    </div>
+
+    <div class="box">
+      <h2>Контент прототипа</h2>
+      <ul>
+        <li>4 главы, 37 сюжетных заказов и бесконечные заказы горожан</li>
+        <li>6 металлов, 16 типов изделий, 7 улучшений</li>
+        <li>Финал и свободная игра; автосохранение</li>
+        <li>Процедурная векторная графика и синтезированный звук, без внешних ассетов</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>Коммерческий потенциал</h2>
+      <ul>
+        <li>Платформы: Яндекс Игры, CrazyGames/Poki, Telegram Mini Apps, затем iOS/Android.</li>
+        <li>F2P: rewarded-видео (×2 награда, мгновенная плавка), косметика (облики Коваля и кузницы), сезонные ярмарки, «Гильдия мастеров» (battle pass).</li>
+        <li>Маскот масштабируется в стикеры, мерч и коллаборации.</li>
+      </ul>
+    </div>
+
+    <div class="box wide">
+      <h2>План полной версии — 6 месяцев</h2>
+      <table>
+        <tr><td>Месяц 1</td><td>Арт-дирекшн и финальный стиль, выбор движка (Phaser/PixiJS для веба или Godot), вертикальный срез первой главы в финальном качестве.</td></tr>
+        <tr><td>Месяцы 2–3</td><td>Главы 1–4 в финальном арте, анимации Коваля, музыка. Мета: коллекция изделий, достижения, ежедневные заказы.</td></tr>
+        <tr><td>Месяц 4</td><td>Глава 5 и сезонное событие «Новогодняя ярмарка», монетизация, аналитика, облачные сохранения.</td></tr>
+        <tr><td>Месяц 5</td><td>Софт-лонч на Яндекс Играх и CrazyGames, A/B-тесты баланса и онбординга, метрики удержания D1/D7.</td></tr>
+        <tr><td>Месяц 6</td><td>Полировка, локализация EN, мобильные сборки и релиз.</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="cta"><a href="./">Играть в прототип</a><a class="sec" href="https://github.com/KovalenkoDVD/gamesup42">Исходный код</a></div>
+</div>
+</body>
+</html>

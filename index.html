@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Коваль — кузница медведя</title>
+<meta name="description" content="Уютная кузнечная игра: медведь-кузнец Коваль куёт заказы для деревни, города, королевского двора и горных духов.">
+<meta property="og:title" content="Коваль — кузница медведя">
+<meta property="og:description" content="Раздувай меха, бей в такт, закаляй — и стань легендой.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='22' fill='%238a5a36'/%3E%3Ccircle cx='14' cy='16' r='9' fill='%238a5a36'/%3E%3Ccircle cx='50' cy='16' r='9' fill='%238a5a36'/%3E%3Cellipse cx='32' cy='42' rx='11' ry='8' fill='%23d9a675'/%3E%3Cellipse cx='32' cy='37' rx='5' ry='4' fill='%232a1a12'/%3E%3Ccircle cx='23' cy='29' r='3' fill='%231c120c'/%3E%3Ccircle cx='41' cy='29' r='3' fill='%231c120c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120c09; --panel:rgba(36,24,18,.86); --panel2:rgba(255,190,120,.04);
+  --line:rgba(255,170,100,.14); --text:#f4e7d8; --muted:#b59a83; --dim:#7d6656;
+  --ember:#ff7a2f; --ember2:#ffb347; --gold:#f5c04a; --good:#86e08f; --bad:#ff6363; --ice:#7fd8ff;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:Rubik,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);
+  background:radial-gradient(ellipse 80% 60% at 50% 115%,#5a230b 0%,#24140d 45%,#0d0907 100%) fixed,var(--bg);
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+h1,h2,h3,.disp{font-family:Unbounded,Rubik,sans-serif;letter-spacing:.02em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+kbd{font-family:inherit;font-size:.82em;padding:1px 7px;border-radius:6px;background:#2c1e16;border:1px solid #5a4030;border-bottom-width:3px;color:#ffd9b0}
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+.ics{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- layout ---------- */
+#app{max-width:1500px;margin:0 auto;padding:14px 16px 18px;min-height:100%;display:flex;flex-direction:column;gap:14px}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo svg{width:46px;height:46px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.logo b{font-family:Unbounded,Rubik,system-ui,sans-serif;font-weight:800;font-size:22px;letter-spacing:.12em;background:linear-gradient(180deg,#ffe2a8,#ff9a3c 60%,#d9551b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo small{display:block;color:var(--muted);font-size:12px;letter-spacing:.04em}
+.chip{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.35);font-weight:600;white-space:nowrap}
+.chip .lbl{color:var(--muted);font-weight:500;font-size:13px}
+.chip.coins b{font-size:18px;color:#ffe08a;min-width:3ch;font-variant-numeric:tabular-nums}
+.chip.rep{min-width:230px}
+.chip.rep .rbar{flex:1;height:7px;border-radius:9px;background:#1b120e;overflow:hidden;min-width:70px}
+.chip.rep .rbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ffe07a);border-radius:9px;transition:width .6s}
+.chip.ch{flex-direction:column;align-items:flex-start;gap:0;padding:6px 14px}
+.chip.ch small{color:var(--ember2);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.iconbtn{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:var(--panel);border:1px solid var(--line);color:var(--muted);transition:.2s}
+.iconbtn:hover{color:var(--text);border-color:rgba(255,170,100,.35)}
+.bump{animation:bump .45s}
+@keyframes bump{30%{transform:scale(1.12)}}
+
+.grid{display:grid;grid-template-columns:minmax(270px,330px) minmax(0,1fr) minmax(280px,350px);gap:14px;flex:1;min-height:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 24px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.04);backdrop-filter:blur(8px);display:flex;flex-direction:column;min-height:0}
+.phead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+.phead h2{font-size:14px;text-transform:uppercase;letter-spacing:.14em;color:#ffd3a3}
+.phead span{color:var(--muted);font-size:12px}
+.scroll{overflow:auto;padding:8px 12px 14px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:#4a3427 transparent}
+
+/* ---------- order cards ---------- */
+.card{position:relative;border-radius:15px;padding:12px;background:linear-gradient(180deg,rgba(255,200,150,.06),rgba(255,200,150,.02));border:1px solid var(--line);transition:transform .2s,border-color .2s;animation:cardIn .45s both}
+@keyframes cardIn{from{opacity:0;transform:translateY(10px) scale(.98)}}
+.card:hover{border-color:rgba(255,170,100,.3)}
+.card.story{border-color:rgba(245,192,74,.45);background:linear-gradient(180deg,rgba(245,192,74,.12),rgba(255,140,60,.03));box-shadow:0 0 0 1px rgba(245,192,74,.08),0 10px 30px rgba(245,150,40,.08)}
+.card.active{border-color:var(--ember);box-shadow:0 0 24px rgba(255,122,47,.25)}
+.tag{position:absolute;top:-9px;right:12px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:20px;background:linear-gradient(180deg,#ffd46b,#e8941b);color:#3a2103;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.tag.final{background:linear-gradient(180deg,#ff9c6b,#d8401b);color:#fff}
+.cust{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ava{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px rgba(255,255,255,.08)}
+.cust b{display:block;font-size:14px}
+.cust small{color:var(--muted);font-size:12px}
+.quote{font-size:13px;line-height:1.4;color:#e3cdb8;font-style:italic;margin-bottom:10px;padding-left:10px;border-left:2px solid rgba(255,170,100,.25)}
+.oitem{display:flex;gap:12px;align-items:center}
+.thumb{width:62px;height:62px;border-radius:13px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,var(--g,rgba(255,255,255,.1)),rgba(0,0,0,.25) 75%);border:1px solid rgba(255,255,255,.06);flex:none}
+.thumb svg{width:50px;height:50px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.oinfo{flex:1;min-width:0}
+.oinfo b{font-size:14px;display:block;margin-bottom:3px}
+.req{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted)}
+.req .ok{color:var(--good)} .req .no{color:#ff9b7a}
+.stars{color:#5b4637;letter-spacing:1px} .stars .on{color:#ffd34d;text-shadow:0 0 6px rgba(255,200,60,.5)}
+.reward{display:flex;gap:10px;margin-top:4px;font-weight:600;font-size:13px}
+.reward span{display:flex;align-items:center;gap:4px}
+.cardbtns{display:flex;gap:8px;margin-top:10px}
+.x{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:8px;color:var(--dim);font-size:16px;line-height:1}
+.x:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.locked{text-align:center;padding:18px 14px;color:var(--muted);font-size:13px;line-height:1.5}
+.locked b{display:block;color:var(--text);font-family:Unbounded,Rubik,system-ui,sans-serif;font-size:14px;margin-bottom:6px}
+.locked .rbar{height:8px;border-radius:9px;background:#1b120e;overflow:hidden;margin:10px 0 4px}
+.locked .rbar i{display:block;height:100%;background:linear-gradient(90deg,#ffb347,#ffe07a)}
+
+/* ---------- buttons ---------- */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;color:#fff;background:linear-gradient(180deg,#ff9a4a,#e0561c);box-shadow:0 6px 18px rgba(224,86,28,.35),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.2);text-shadow:0 1px 1px rgba(0,0,0,.3);transition:transform .12s,filter .2s,box-shadow .2s;white-space:nowrap}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.w{width:100%}
+[data-hold],[data-strike],[data-quench]{touch-action:none;-webkit-touch-callout:none}
+.btn.sec{background:linear-gradient(180deg,#3b2a20,#2a1d16);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.3);border:1px solid rgba(255,170,100,.18);color:#f0dcc6;text-shadow:none}
+.btn.gold{background:linear-gradient(180deg,#ffe08a,#e2a227);color:#3a2103;text-shadow:none;box-shadow:0 6px 20px rgba(245,192,74,.35),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn.ice{background:linear-gradient(180deg,#8fe3ff,#2a8fd6);box-shadow:0 6px 20px rgba(60,160,230,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.big{padding:15px 22px;font-size:16px;border-radius:15px}
+.btn[disabled]{filter:grayscale(.8) brightness(.6);cursor:not-allowed;transform:none;box-shadow:none}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
+
+/* ---------- stage ---------- */
+.stage{overflow:hidden}
+.scene-wrap{position:relative;border-radius:var(--r) var(--r) 0 0;overflow:hidden;background:#1a120e;height:min(40vh,370px);min-height:220px;flex:none}
+#scene{width:100%;height:100%;display:block}
+.scene-wrap::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 70%,rgba(20,13,10,.95));pointer-events:none}
+.stage.shake{animation:shake .22s}
+@keyframes shake{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,-1px)}}
+#forge{touch-action:manipulation;flex:1;display:flex;flex-direction:column;padding:4px 22px 20px;min-height:290px;position:relative}
+.fp{flex:1;display:flex;flex-direction:column;gap:12px;animation:fadeUp .35s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
+.shead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.shead .step{font-family:Unbounded,Rubik,system-ui,sans-serif;font-size:11px;color:#3a2103;background:var(--gold);border-radius:20px;padding:3px 9px;font-weight:800}
+.shead h3{font-size:19px}
+.shead p{width:100%;color:var(--muted);font-size:13.5px;line-height:1.45}
+.forge-row{display:flex;gap:18px;align-items:center}
+.work{--hot:0;width:150px;height:130px;display:grid;place-items:center;flex:none;border-radius:16px;background:radial-gradient(circle at 50% 60%,rgba(255,120,40,calc(var(--hot)*.25)),transparent 70%)}
+.work svg{width:120px;height:120px;transition:transform .15s;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55)) drop-shadow(0 0 calc(var(--hot)*22px) rgba(255,120,30,var(--hot)))}
+.work .hot{opacity:var(--hot)}
+.work.hit svg{animation:hit .25s}
+@keyframes hit{30%{transform:scale(1.12,.88)}}
+.work.cool .hot{transition:opacity 1s}
+.controls{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.meter{position:relative;height:38px;border-radius:12px;background:#140d0a;border:1px solid #3d2a20;overflow:hidden;box-shadow:inset 0 2px 10px rgba(0,0,0,.7)}
+.meter.heat{background:linear-gradient(90deg,#1e0a05,#5a1606 28%,#b8350e 52%,#ff8a1f 72%,#ffe27a 90%,#fffbe8)}
+.meter.forge{background:repeating-linear-gradient(90deg,transparent 0 9.5%,rgba(255,255,255,.05) 9.5% 10%),linear-gradient(180deg,#1d1410,#120c09)}
+.meter.quench{background:linear-gradient(90deg,#ff7a2f 0%,#b8350e 22%,#3a2c3a 50%,#123346 80%,#0b1f2e)}
+.zone{position:absolute;top:3px;bottom:3px;border-radius:9px;transition:left .2s,width .2s}
+.meter.heat .zone{background:rgba(255,225,120,.16);border:2px solid #ffd45a;box-shadow:inset 0 0 14px rgba(255,210,90,.5),0 0 14px rgba(255,210,90,.4)}
+.meter.forge .zone{background:linear-gradient(180deg,rgba(255,170,60,.45),rgba(255,120,40,.3));border:1px solid rgba(255,190,90,.7)}
+.meter.forge .pz,.meter.quench .pz{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);border-radius:7px;background:linear-gradient(180deg,#fff6c9,#ffd34d);box-shadow:0 0 14px #ffd34d}
+.meter.quench .zone{background:rgba(127,216,255,.22);border:2px solid var(--ice);box-shadow:inset 0 0 14px rgba(127,216,255,.4)}
+.meter.quench .pz{background:linear-gradient(180deg,#e9fbff,#8fe3ff);box-shadow:0 0 14px #8fe3ff}
+.needle{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2.5px;border-radius:3px;background:#fff;box-shadow:0 0 8px #fff,0 0 22px rgba(255,180,70,.9);will-change:left}
+.meter.flash-perfect{animation:fl1 .3s}.meter.flash-good{animation:fl2 .3s}.meter.flash-miss{animation:fl3 .3s}
+@keyframes fl1{30%{box-shadow:0 0 0 3px #ffd34d,0 0 30px #ffd34d}}
+@keyframes fl2{30%{box-shadow:0 0 0 3px #ff9a4a}}
+@keyframes fl3{30%{box-shadow:0 0 0 3px var(--bad)}}
+.sub{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}
+.pbar{flex:1;height:8px;border-radius:9px;background:#1b120e;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb347,#ffe07a);border-radius:9px}
+.dots{display:flex;gap:6px}
+.dots i{width:14px;height:14px;border-radius:50%;background:#2a1d16;border:1px solid #4a3427}
+.dots i.perfect{background:#ffd34d;border-color:#fff3b0;box-shadow:0 0 8px #ffd34d}
+.dots i.good{background:#ff9a4a;border-color:#ffc08a}
+.dots i.miss{background:#5a2a2a;border-color:#ff6363}
+.combo{font-family:Unbounded,Rubik,system-ui,sans-serif;font-size:12px;color:var(--gold);min-height:16px}
+.idle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;color:var(--muted);padding:10px}
+.idle h3{color:var(--text);font-size:18px}
+.idle p{max-width:520px;font-size:14px;line-height:1.5}
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px;max-width:640px;width:100%}
+.tip{padding:12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;line-height:1.4;text-align:left}
+.tip b{display:block;color:#ffd3a3;font-family:Unbounded,Rubik,system-ui,sans-serif;font-size:12px;margin-bottom:4px}
+.result{display:flex;gap:20px;align-items:center}
+.result .work{width:170px;height:160px}
+.result .work svg{width:140px;height:140px;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+.rinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.bigstars{font-size:34px;letter-spacing:4px;line-height:1}
+.bigstars span{color:#3e2e24;display:inline-block;transition:.25s}
+.bigstars span.on{color:#ffd34d;text-shadow:0 0 14px rgba(255,200,60,.8);animation:starIn .4s cubic-bezier(.2,1.8,.4,1)}
+@keyframes starIn{from{transform:scale(2.2) rotate(30deg);opacity:0}}
+.breakdown{display:flex;gap:8px;flex-wrap:wrap}
+.breakdown span{font-size:12px;padding:4px 9px;border-radius:9px;background:rgba(255,255,255,.05);color:var(--muted)}
+.breakdown b{color:var(--text)}
+.verdict{font-size:14px;line-height:1.45}
+.verdict.fail{color:#ffab8f}
+.gains{display:flex;gap:10px;flex-wrap:wrap}
+.gains span{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:11px;background:rgba(245,192,74,.12);border:1px solid rgba(245,192,74,.3);font-weight:700}
+
+/* ---------- side panel ---------- */
+.tabs{display:flex;gap:6px;padding:12px 12px 4px}
+.tabs button{flex:1;padding:9px 6px;border-radius:11px;color:var(--muted);font-weight:600;font-size:13px;position:relative;transition:.2s;border:1px solid transparent}
+.tabs button.on{background:rgba(255,170,100,.1);color:var(--text);border-color:var(--line)}
+.tabs button .dot{position:absolute;top:6px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--ember);box-shadow:0 0 8px var(--ember)}
+.queue{display:flex;flex-direction:column;gap:6px}
+.qi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.04);font-size:12.5px}
+.qi svg{width:26px;height:26px;flex:none}
+.qi .pbar{height:6px}
+.qi.wait{opacity:.55}
+.qi .pbar i{background:linear-gradient(90deg,#ff5a1f,#ffcf6b)}
+.empty{font-size:12.5px;color:var(--dim);text-align:center;padding:10px}
+.sect{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:4px 2px 0}
+.mrow{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.05)}
+.mrow.need{border-color:rgba(255,154,74,.55);box-shadow:0 0 16px rgba(255,122,47,.15)}
+.mrow .mi{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:11px;background:radial-gradient(circle,var(--g),transparent 70%)}
+.mrow .mi svg{width:38px;height:38px}
+.mrow .mn{flex:1;min-width:0}
+.mrow .mn b{display:block;font-size:14px}
+.mrow .mn small{color:var(--muted);font-size:12px}
+.mrow .cnt{font-family:Unbounded,Rubik,system-ui,sans-serif;font-size:18px;min-width:2ch;text-align:right}
+.mbtns{display:flex;flex-direction:column;gap:4px}
+.ucard{display:flex;gap:11px;padding:11px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.05)}
+.ucard .uic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,#3d2a1f,#2a1d16);color:var(--ember2);flex:none;border:1px solid var(--line)}
+.ucard .ub{flex:1;min-width:0}
+.ucard b{font-size:14px}
+.pips{display:flex;gap:3px;margin:4px 0}
+.pips i{width:16px;height:5px;border-radius:3px;background:#2e2019}
+.pips i.on{background:linear-gradient(90deg,#ffb347,#ffe07a);box-shadow:0 0 6px rgba(255,180,70,.5)}
+.ucard p{font-size:12px;color:var(--muted);line-height:1.35}
+.ucard p em{color:var(--good);font-style:normal}
+.ucard .btn{margin-top:7px}
+.maxed{font-size:12px;color:var(--gold);margin-top:6px;font-weight:600}
+
+/* ---------- modal / toast / fx ---------- */
+#modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(8,5,4,.72);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s}
+#modal.on{opacity:1;pointer-events:auto}
+.mbox{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:24px;padding:28px;background:linear-gradient(180deg,#2e2018,#1d140f);border:1px solid rgba(255,170,100,.22);box-shadow:0 40px 100px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06);text-align:center;transform:translateY(10px) scale(.97);transition:transform .35s cubic-bezier(.2,1.3,.4,1)}
+#modal.on .mbox{transform:none}
+.mbox h2{font-size:24px;margin:8px 0 10px}
+.mbox p{color:#dcc5af;line-height:1.55;font-size:15px}
+.mbox .btns{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.mbox .kick{font-family:Unbounded,Rubik,system-ui,sans-serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--ember2)}
+.mbox.title{width:min(680px,100%);padding:0;overflow:hidden}
+.title .hero{height:260px;position:relative;overflow:hidden;background:#1a120e}
+.title .hero svg{width:100%;height:100%}
+.title .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,#251912 98%)}
+.title .tbody{padding:0 30px 30px;margin-top:-34px;position:relative}
+.title h1{font-size:54px;font-weight:800;letter-spacing:.14em;background:linear-gradient(180deg,#fff0c8,#ffa64a 55%,#d4471a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(255,110,30,.45))}
+.title .tag2{color:var(--muted);margin:2px 0 14px;font-size:15px}
+.feat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.feat span{font-size:12px;padding:5px 11px;border-radius:20px;background:rgba(255,170,100,.08);border:1px solid var(--line);color:#e8cdb4}
+.howto{text-align:left;display:grid;gap:10px;margin-top:12px}
+.howto div{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);font-size:14px;line-height:1.45;color:#dcc5af}
+.howto i{font-style:normal;font-family:Unbounded,Rubik,system-ui,sans-serif;font-weight:800;color:#3a2103;background:var(--gold);border-radius:50%;width:26px;height:26px;display:grid;place-items:center;flex:none;font-size:12px}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.statgrid div{padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.statgrid b{display:block;font-family:Unbounded,Rubik,system-ui,sans-serif;font-size:20px;color:#ffe08a}
+.statgrid small{color:var(--muted);font-size:12px}
+#toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{padding:10px 16px;border-radius:13px;background:rgba(30,20,15,.95);border:1px solid rgba(255,170,100,.3);box-shadow:0 12px 30px rgba(0,0,0,.5);font-size:14px;animation:toast 2.6s both;display:flex;gap:8px;align-items:center}
+@keyframes toast{0%{opacity:0;transform:translateY(14px)}10%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.ftext{position:fixed;z-index:45;pointer-events:none;font-family:Unbounded,Rubik,system-ui,sans-serif;font-weight:800;font-size:22px;transform:translate(-50%,-50%);animation:ftext .9s ease-out forwards;white-space:nowrap;text-shadow:0 3px 12px rgba(0,0,0,.7)}
+.ftext.perfect{color:#ffe46b;font-size:26px}.ftext.good{color:#ffa65a}.ftext.miss{color:#ff6b6b}.ftext.info{color:#bfe9ff;font-size:18px}
+@keyframes ftext{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-150%) scale(1)}}
+.flycoin{position:fixed;z-index:46;width:20px;height:20px;pointer-events:none;transition:transform .75s cubic-bezier(.5,-0.3,.6,1),opacity .2s .65s}
+
+/* scene animation */
+#arm{transform-origin:340px 140px;transform-box:view-box}
+.swing #arm{animation:swing .3s ease-in}
+@keyframes swing{0%{transform:rotate(0)}30%{transform:rotate(12deg)}72%{transform:rotate(-60deg)}100%{transform:rotate(0)}}
+#bearBody{animation:bob 3.2s ease-in-out infinite;transform-box:view-box}
+@keyframes bob{50%{transform:translateY(2.5px)}}
+#eyes{transform-origin:372px 92px;transform-box:view-box;animation:blink 4.6s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .5s ease-in-out infinite alternate}
+.flame.f2{animation-duration:.37s;animation-delay:-.2s}.flame.f3{animation-duration:.62s;animation-delay:-.4s}
+@keyframes flick{from{transform:scale(1,1)}to{transform:scale(1.08,.86)}}
+.glow{animation:glow 2.4s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.45}to{opacity:.7}}
+.heating .glow{animation-duration:.3s}
+.heating .flame{animation-duration:.18s}
+#sceneIngot{transition:opacity .3s}
+
+@media (max-width:1180px){
+  .grid{grid-template-columns:1fr 1fr}
+  .stage{grid-column:1/-1;order:-1}
+}
+@media (max-width:720px){
+  #app{padding:10px}
+  .grid{grid-template-columns:1fr}
+  .chip.rep{min-width:0;flex:1}
+  .logo small{display:none}
+  .forge-row,.result{flex-direction:column}
+  .work{width:120px;height:110px}.work svg{width:100px;height:100px}
+  .tips{grid-template-columns:1fr}
+  #forge{padding:4px 14px 16px}
+  .title h1{font-size:40px}
+  .scene-wrap{height:auto;aspect-ratio:16/9}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="logo" id="logo"></div>
+    <div class="chip ch" id="chChip"></div>
+    <div class="chip rep" id="repChip"></div>
+    <div class="chip coins" id="coinChip"></div>
+    <button class="iconbtn" data-act="sound" id="sndBtn" title="Звук"></button>
+    <button class="iconbtn" data-act="menu" title="Меню" id="menuBtn"></button>
+  </header>
+  <main class="grid">
+    <section class="panel orders">
+      <div class="phead"><h2>Заказы</h2><span id="ordersSub"></span></div>
+      <div class="scroll" id="orderList"></div>
+    </section>
+    <section class="panel stage" id="stage">
+      <div class="scene-wrap" id="sceneWrap"></div>
+      <div id="forge"></div>
+    </section>
+    <section class="panel side">
+      <div class="tabs" id="tabs">
+        <button data-act="tab" data-t="furnace" class="on">Плавильня</button>
+        <button data-act="tab" data-t="ups">Мастерская</button>
+      </div>
+      <div class="scroll" id="sideBody"></div>
+    </section>
+  </main>
+</div>
+<canvas id="fx"></canvas>
+<div id="modal"></div>
+<div id="toasts"></div>
+
+<script>
+'use strict';
+/* =========================================================
+   КОВАЛЬ — кузница медведя
+   Одностраничная игра: HTML + CSS + чистый JS, без зависимостей.
+   ========================================================= */
+
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const fmt = n => Math.round(n).toLocaleString('ru-RU');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ---------------- данные ---------------- */
+const MATS = {
+  iron:    {name:'Железо',  adj:['железный','железная','железное','железные'], price:6,  smelt:4,   c1:'#d2d8e0', c2:'#59626d', glow:'rgba(180,195,215,.35)'},
+  copper:  {name:'Медь',    adj:['медный','медная','медное','медные'],         price:8,  smelt:4.5, c1:'#ffc49a', c2:'#94431c', glow:'rgba(255,140,80,.38)'},
+  steel:   {name:'Сталь',   adj:['стальной','стальная','стальное','стальные'], price:18, smelt:6.5, c1:'#f2f7fd', c2:'#62758c', glow:'rgba(170,205,240,.42)'},
+  silver:  {name:'Серебро', adj:['серебряный','серебряная','серебряное','серебряные'], price:32, smelt:8, c1:'#ffffff', c2:'#929db0', glow:'rgba(230,236,255,.5)'},
+  gold:    {name:'Золото',  adj:['золотой','золотая','золотое','золотые'],     price:50, smelt:9.5, c1:'#fff4b8', c2:'#bf7a0c', glow:'rgba(255,200,60,.55)'},
+  mythril: {name:'Мифрил',  adj:['мифриловый','мифриловая','мифриловое','мифриловые'], price:90, smelt:12, c1:'#d4fdff', c2:'#3a5cf0', glow:'rgba(110,190,255,.65)'},
+};
+const MAT_ORDER = ['iron','copper','steel','silver','gold','mythril'];
+// сложность ковки по металлу: ширина зоны удара, скорость маркера, ширина зоны жара
+const DIFF = {
+  iron:{gw:.30,sp:.95,zone:22}, copper:{gw:.30,sp:.95,zone:22}, steel:{gw:.25,sp:1.12,zone:19},
+  silver:{gw:.22,sp:1.24,zone:17}, gold:{gw:.20,sp:1.3,zone:16}, mythril:{gw:.17,sp:1.42,zone:14},
+};
+
+const circ = (cx, cy, r) => `M${cx-r} ${cy}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0z`;
+// виды частей: m — металл, me — металл (evenodd), w — дерево, d — тёмное, g — камень/лента, s — тень
+const ITEMS = {
+  nails:{name:'гвозди',g:3,parts:[['m','M20 14h28v8h-10v50l-4 12-4-12V22H20z'],['m','M52 24h28v8H70v46l-4 12-4-12V32H52z']]},
+  horseshoe:{name:'подкова',g:1,parts:[['m','M30 14C14 34 14 62 30 78c8 10 32 10 40 0 16-16 16-44 0-64l-12 6c8 14 8 36 0 46-4 6-12 6-16 0-8-10-8-32 0-46z'],['d',circ(26,44,2.8)],['d',circ(27,58,2.8)],['d',circ(74,44,2.8)],['d',circ(73,58,2.8)]]},
+  knife:{name:'нож',g:0,parts:[['m','M33 70L76 18q10-8 8 4L41 78z'],['d','M27 69l14 14 4-3-14-14z'],['w','M18 86l12-14 8 8-12 14q-6 2-8-2z']]},
+  axe:{name:'топор',g:0,parts:[['w','M37 24l9-2-14 70-9-2z'],['m','M36 18c16-10 42-8 50 12-6 6-14 14-20 28-8-8-16-14-26-18z'],['d','M34 22l12-2 1 8-13 3z']]},
+  pickaxe:{name:'кирка',g:1,parts:[['w','M46 28h8v66h-8z'],['m','M8 40Q50-2 92 40l-6 6Q50 18 14 46z'],['d','M42 22h16v12H42z']]},
+  key:{name:'ключ',g:0,parts:[['me',circ(26,50,17)+circ(26,50,8)],['m','M41 45h47v10H41z'],['m','M68 55h8v13h-8z'],['m','M80 55h8v8h-8z']]},
+  sword:{name:'меч',g:0,parts:[['m','M50 4l7 12v48H43V16z'],['s','M49 16h2v44h-2z'],['m','M27 63h46q3 4 0 8H27q-3-4 0-8z'],['w','M45 71h10v17H45z'],['m',circ(50,92,6)]]},
+  spear:{name:'копьё',g:2,parts:[['w','M47 32h6v64h-6z'],['d','M44 31h12v7H44z'],['m','M50 2l12 22-12 11-12-11z']]},
+  shield:{name:'щит',g:0,parts:[['m','M50 6l36 10q0 46-36 78Q14 62 14 16z'],['w','M50 16l26 7q0 35-26 59Q24 58 24 23z'],['m','M46 18h8v66h-8z'],['m','M22 40h56v8H22z'],['m',circ(50,44,8)]]},
+  helmet:{name:'шлем',g:0,parts:[['g','M50 14q10-14 26-8-14 0-20 10z'],['m','M16 66q0-50 34-52 34 2 34 52v10H62V54H38v22H16z'],['s','M18 60h64v4H18z'],['m','M46 38h8v42h-8z']]},
+  ring:{name:'кольцо',g:2,parts:[['me',circ(50,60,28)+circ(50,60,17)],['m','M39 26h22l-4 9H43z'],['g','M50 8l13 13-13 11-13-11z']]},
+  crown:{name:'корона',g:1,parts:[['m','M12 72l6-46 16 22 16-30 16 30 16-22 6 46z'],['m','M12 72h76v14H12z'],['m',circ(18,24,4.5)],['m',circ(50,16,5)],['m',circ(82,24,4.5)],['g',circ(50,79,4.5)],['g',circ(30,79,3.6)],['g',circ(70,79,3.6)]]},
+  goblet:{name:'кубок',g:0,parts:[['m','M26 12h48q0 38-24 46-24-8-24-46z'],['m','M46 56h8v22h-8z'],['m','M28 86q22-12 44 0 0 6-22 6t-22-6z'],['g',circ(50,30,5)]]},
+  bell:{name:'колокол',g:0,parts:[['me',circ(50,12,7)+circ(50,12,3.5)],['m','M50 16q-20 2-22 28l-6 30q28 10 56 0l-6-30q-2-26-22-28z'],['m','M18 72q32 14 64 0v6q-32 14-64 0z'],['d',circ(50,87,6)]]},
+  armor:{name:'доспех',g:0,parts:[['m','M30 12l10 6q10 6 20 0l10-6 18 10-6 22-8-2v44q-24 10-48 0V42l-8 2-6-22z'],['s','M49 26h2v62h-2z'],['w','M26 70h48v8H26z'],['m','M44 67h12v14H44z']]},
+  hammer:{name:'молот',g:0,parts:[['w','M45 40h10v56H45z'],['m','M14 14h72q4 0 4 4v20q0 4-4 4H14q-4 0-4-4V18q0-4 4-4z'],['s','M30 14h6v28h-6z'],['s','M64 14h6v28h-6z'],['g','M45 20h10l-5 16z']]},
+};
+const INGOT = [['m','M22 50l13-13h46L68 50z'],['m','M22 50h46v20H22z'],['s2','M22 50h46v20H22z'],['m','M68 50l13-13v20L68 70z'],['s','M68 50l13-13v20L68 70z']];
+
+const COLS = ['#c9733b','#b8546a','#5b8fd1','#4ea37c','#9a6bd1','#d19a3b','#4aa3b5','#c25a3a','#7c8a3b'];
+const CHAPTERS = [
+  {name:'Лесная деревня', sub:'Глава I', need:0, mats:['iron','copper'], fillMats:['iron','iron','copper'], fillMin:2, fillRep:3,
+   items:['nails','horseshoe','knife','axe','pickaxe','key','bell'],
+   folk:['Соседка Глаша','Пастух Ваня','Бортник Тихон','Мельник Остап','Рыбак Сёма','Плотник Кузьма','Бабка Ульяна','Возница Прохор'],
+   sky:['#2b3a66','#c86a4a'],
+   intro:'Медведь по прозвищу Коваль открыл кузницу на краю деревни. Соседи посмеиваются: где это видано, чтобы медведь ковал? Пора доказать, что лапы у тебя золотые.'},
+  {name:'Торговый город', sub:'Глава II', need:60, mats:['iron','copper','steel'], fillMats:['steel','steel','iron','copper'], fillMin:3, fillRep:5,
+   items:['sword','knife','horseshoe','key','helmet','shield','spear','axe'],
+   folk:['Лавочник Ипат','Сапожник Ермил','Стражник Глеб','Цирюльник Арсений','Купец Добрыня','Мельничиха Ольга','Звонарь Фома'],
+   sky:['#1d2a52','#7a4a8a'],
+   intro:'Слава о кузнеце-медведе дошла до Медограда. Стражники, купцы и трактирщики выстроились в очередь. В городе куют из стали и спрашивают строже.'},
+  {name:'Королевский двор', sub:'Глава III', need:170, mats:['iron','copper','steel','silver','gold'], fillMats:['silver','gold','steel'], fillMin:3, fillRep:8,
+   items:['ring','goblet','key','sword','helmet','bell','crown'],
+   folk:['Граф Орлов','Баронесса Лада','Повар Анисим','Сокольничий Мирон','Паж Тимоша','Боярыня Ксения'],
+   sky:['#16234a','#d4a24a'],
+   intro:'Королевский гонец привёз приглашение с сургучной печатью. Двор ждёт серебро и золото и не прощает кривых швов.'},
+  {name:'Легенда гор', sub:'Глава IV', need:380, mats:['iron','copper','steel','silver','gold','mythril'], fillMats:['mythril','gold','silver'], fillMin:4, fillRep:12,
+   items:['ring','knife','spear','sword','helmet','shield'],
+   folk:['Гном Бурдюк','Тролль Гыр','Странник Елисей','Горная ведьма Яга','Орлица Сиверка'],
+   sky:['#0c1430','#3a7cc8'],
+   intro:'Ночью в кузницу постучал Горный дух. Он принёс мифрил — металл, который слушается лишь лучших. Отсюда начинается путь к легенде.'},
+];
+const STORY = [
+  [
+    {cust:'Дед Матвей', col:'#c9733b', item:'nails', mat:'iron', qty:1, n:3, min:1, pay:24, rep:4, q:'Крыша в бане течёт, а гвоздей ни одного. Выручишь, Коваль?'},
+    {cust:'Конюх Фрол', col:'#7c8a3b', item:'horseshoe', mat:'iron', qty:1, n:3, min:2, pay:34, rep:5, q:'Гнедая опять подкову потеряла. Сделай покрепче, чтоб до ярмарки дошла.'},
+    {cust:'Хозяйка Дарья', col:'#b8546a', item:'bell', mat:'copper', qty:1, n:4, min:2, pay:40, rep:5, title:'Медный колокольчик', q:'Бурёнка вечно теряется в лесу. Нужен колокольчик позвонче!'},
+    {cust:'Охотник Ерёма', col:'#4ea37c', item:'knife', mat:'iron', qty:1, n:4, min:2, pay:44, rep:6, q:'Старый нож затупился о кость. Нужен новый, чтоб в лапе… то есть в руке лежал как родной.'},
+    {cust:'Лесоруб Гаврила', col:'#d19a3b', item:'axe', mat:'iron', qty:2, n:4, min:2, pay:66, rep:6, q:'Зима близко, а топор треснул. Делай на совесть, дров нужно много.'},
+    {cust:'Рудокоп Савва', col:'#5b8fd1', item:'pickaxe', mat:'iron', qty:2, n:5, min:3, pay:78, rep:7, q:'Нашёл в горе новую жилу. С хорошей киркой и тебе руды натаскаю.'},
+    {cust:'Староста Пахом', col:'#9a6bd1', item:'key', mat:'copper', qty:1, n:4, min:3, pay:60, rep:6, title:'Ключ от амбара', q:'Ключ от амбара утопили в колодце. Без ключа зерно растащат за ночь!'},
+    {cust:'Охотник Ерёма', col:'#4ea37c', item:'spear', mat:'iron', qty:2, n:5, min:3, pay:92, rep:7, title:'Рогатина', q:'В лесу шатун объявился. Не твой родственник, надеюсь? Нужна рогатина.'},
+    {cust:'Хозяйка Дарья', col:'#b8546a', item:'goblet', mat:'copper', qty:2, n:5, min:3, pay:98, rep:7, title:'Свадебный кубок', q:'Дочка замуж выходит! Нужен кубок, чтобы вся деревня ахнула.'},
+    {cust:'Староста Пахом', col:'#9a6bd1', item:'shield', mat:'iron', qty:3, n:6, min:3, pay:150, rep:12, final:true, title:'Щит для ополчения', q:'По тракту шастают разбойники. Сделай щит, и о тебе узнают в городе.'},
+  ],
+  [
+    {cust:'Стражник Борис', col:'#5b8fd1', item:'sword', mat:'steel', qty:2, n:4, min:3, pay:160, rep:9, q:'Мой меч сломался на учениях. Капитан сказал: «Найди того медведя из деревни».'},
+    {cust:'Купчиха Марфа', col:'#d19a3b', item:'key', mat:'steel', qty:1, n:4, min:3, pay:120, rep:8, title:'Ключ от сундука', q:'В сундуке выручка за год. Ключ должен быть один-единственный.'},
+    {cust:'Капитан Ратибор', col:'#c25a3a', item:'helmet', mat:'steel', qty:2, n:5, min:3, pay:190, rep:10, q:'Голова у меня одна, и я ею дорожу. Шлем нужен лучший в городе.'},
+    {cust:'Трактирщик Лука', col:'#7c8a3b', item:'knife', mat:'steel', qty:1, n:4, min:4, pay:135, rep:9, title:'Поварской нож', q:'Повар режет лук так, что гости плачут. С этим ножом пусть плачут от счастья.'},
+    {cust:'Гильдия возчиков', col:'#4aa3b5', item:'horseshoe', mat:'steel', qty:1, n:4, min:4, pay:140, rep:9, q:'Наши тяжеловозы стирают железо за неделю. Нужна сталь.'},
+    {cust:'Стражник Борис', col:'#5b8fd1', item:'shield', mat:'steel', qty:3, n:5, min:3, pay:230, rep:11, q:'С новым мечом я стал героем казармы. Теперь хочу и щит!'},
+    {cust:'Купчиха Марфа', col:'#d19a3b', item:'goblet', mat:'steel', qty:2, n:5, min:4, pay:215, rep:11, title:'Кубок купеческой гильдии', q:'Купцы пьют из глиняных кружек, как простолюдины. Позор! Нужен кубок.'},
+    {cust:'Капитан Ратибор', col:'#c25a3a', item:'spear', mat:'steel', qty:2, n:6, min:4, pay:250, rep:12, q:'Стража получает новые копья. Первое должно быть твоё.'},
+    {cust:'Глашатай Сава', col:'#9a6bd1', item:'bell', mat:'steel', qty:3, n:5, min:4, pay:275, rep:12, title:'Вечевой колокол', q:'Старый колокол треснул. Город без колокола — как ярмарка без медведя!'},
+    {cust:'Капитан Ратибор', col:'#c25a3a', item:'armor', mat:'steel', qty:4, n:7, min:4, pay:430, rep:22, final:true, title:'Турнирный доспех', q:'На турнир съедутся рыцари со всего края. Мой доспех должен сиять ярче солнца.'},
+  ],
+  [
+    {cust:'Ювелир Яков', col:'#4aa3b5', item:'ring', mat:'silver', qty:1, n:5, min:4, pay:320, rep:14, q:'Мои подмастерья вечно гнут серебро. Покажи им, как надо.'},
+    {cust:'Фрейлина Злата', col:'#b8546a', item:'goblet', mat:'silver', qty:2, n:5, min:4, pay:360, rep:14, q:'Её Высочество желает пить морс только из серебра.'},
+    {cust:'Казначей Феофан', col:'#d19a3b', item:'key', mat:'gold', qty:1, n:5, min:4, pay:385, rep:15, title:'Ключ от казны', q:'Золотой ключ к золотому сундуку. Логично, не правда ли?'},
+    {cust:'Принцесса Вера', col:'#c9733b', item:'ring', mat:'gold', qty:1, n:6, min:4, pay:440, rep:16, q:'Хочу кольцо, которое выковал медведь. Ни у одной принцессы такого нет!'},
+    {cust:'Королевская гвардия', col:'#5b8fd1', item:'sword', mat:'silver', qty:2, n:6, min:4, pay:470, rep:16, title:'Церемониальный клинок', q:'Серебряный клинок для парадов. И чтобы в бою было не стыдно достать.'},
+    {cust:'Летописец Нестор', col:'#7c8a3b', item:'bell', mat:'silver', qty:3, n:6, min:4, pay:500, rep:17, title:'Колокол часовни', q:'Я записываю всё, что случается при дворе. Твой колокол тоже попадёт в летопись.'},
+    {cust:'Принцесса Вера', col:'#c9733b', item:'goblet', mat:'gold', qty:2, n:6, min:4, pay:540, rep:18, title:'Кубок для бала', q:'На балу все будут смотреть на мой кубок. И на меня, конечно.'},
+    {cust:'Королевская гвардия', col:'#5b8fd1', item:'helmet', mat:'silver', qty:2, n:6, min:4, pay:520, rep:17, q:'Гвардия Его Величества носит только серебро. Нам нужен образец.'},
+    {cust:'Король Всеволод', col:'#9a6bd1', item:'shield', mat:'gold', qty:3, n:7, min:4, pay:680, rep:20, title:'Королевский щит', q:'Я слышал о мастере-медведе. Докажи, что слухи не врут.'},
+    {cust:'Король Всеволод', col:'#9a6bd1', item:'crown', mat:'gold', qty:4, n:8, min:4, pay:1050, rep:35, final:true, title:'Корона для коронации', q:'Принцесса Вера станет королевой. Корону для неё я не доверю никому, кроме тебя.'},
+  ],
+  [
+    {cust:'Горный дух', col:'#3a7cc8', item:'ring', mat:'mythril', qty:1, n:6, min:4, pay:950, rep:25, q:'Ты ковал для королей. А сможешь ли для гор? Мифрил не прощает спешки.'},
+    {cust:'Отшельник Ефим', col:'#7c8a3b', item:'knife', mat:'mythril', qty:1, n:6, min:4, pay:1000, rep:25, q:'Сорок лет я ждал мастера, достойного мифрила. Начнём с ножа.'},
+    {cust:'Хранитель перевала', col:'#4aa3b5', item:'spear', mat:'mythril', qty:2, n:7, min:4, pay:1150, rep:28, q:'Перевал стерегут каменные стражи. Обычное железо их не берёт.'},
+    {cust:'Горный дух', col:'#3a7cc8', item:'helmet', mat:'mythril', qty:2, n:7, min:4, pay:1250, rep:30, q:'В горах голова — главное. Особенно когда сверху падают камни.'},
+    {cust:'Хранитель перевала', col:'#4aa3b5', item:'shield', mat:'mythril', qty:3, n:7, min:4, pay:1450, rep:32, q:'С севера идёт камнепад. Мне нужен щит, что выдержит гору.'},
+    {cust:'Отшельник Ефим', col:'#7c8a3b', item:'sword', mat:'mythril', qty:3, n:8, min:4, pay:1650, rep:35, q:'Этот меч не для войны. Он для того, чтобы войны не было.'},
+    {cust:'Горный дух', col:'#3a7cc8', item:'hammer', mat:'mythril', qty:5, n:9, min:4, pay:3200, rep:60, final:true, title:'Молот Коваля', q:'Последний заказ. Выкуй молот, которым будут ковать легенды после тебя.'},
+  ],
+];
+const FOLK_Q = ['Нужно к вечеру, выручай!','Слышал, у тебя лучшая кузница в округе.','Сделай как для себя, Коваль.','Заплачу честно, без торга.','Только не перекали, как сосед в прошлый раз.','Мне посоветовали тебя на ярмарке.','Говорят, медведь куёт с душой. Проверим?','Подарок для тёщи. Чтоб наконец оценила.'];
+const REACT = {5:'Да это же шедевр! Беру и всем друзьям расскажу.',4:'Отличная работа, мастер! Спасибо.',3:'Добротно сделано. Спасибо!',2:'Ну… сойдёт.',1:'Хм. По крайней мере, оно металлическое.'};
+
+const IC = {
+  coin:'<svg viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="9.5" fill="#f5c04a" stroke="#8a5a0e" stroke-width="1.8"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#c98b1d" stroke-width="1.6"/><path d="M8.5 8.5l2 1" stroke="#fff6c8" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  rep:'<svg viewBox="0 0 24 24" class="ic"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#ffd36b" stroke="#a86b12" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  hammer:'<svg viewBox="0 0 24 24" class="ics"><path d="M14.5 3.5l6 6-3 3-6-6z"/><path d="M11.5 6.5L3 15l3 3 8.5-8.5"/></svg>',
+  anvil:'<svg viewBox="0 0 24 24" class="ics"><path d="M2 7h14c2 0 4-1 6-2v3c-2 3-4 4-7 4h-1l2 4H8l2-4H6C3 12 2 10 2 7z"/><path d="M6 20h12"/></svg>',
+  wind:'<svg viewBox="0 0 24 24" class="ics"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></svg>',
+  flame:'<svg viewBox="0 0 24 24" class="ics"><path d="M12 2.5c1 4 6 6 6 11.5a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg>',
+  drop:'<svg viewBox="0 0 24 24" class="ics"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/><path d="M9 15a3 3 0 0 0 3 3"/></svg>',
+  user:'<svg viewBox="0 0 24 24" class="ics"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/><circle cx="8.5" cy="4.5" r="1.6"/><circle cx="15.5" cy="4.5" r="1.6"/></svg>',
+  sign:'<svg viewBox="0 0 24 24" class="ics"><path d="M3 4h18"/><path d="M7 4v3M17 4v3"/><rect x="4" y="7" width="16" height="9" rx="2"/><path d="M8 11.5h8"/></svg>',
+  menu:'<svg viewBox="0 0 24 24" class="ics"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  sndOn:'<svg viewBox="0 0 24 24" class="ics"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+  sndOff:'<svg viewBox="0 0 24 24" class="ics"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+};
+
+const UPS = [
+  {k:'hammer', name:'Тяжёлый молот', ic:'hammer', cost:[60,160,400,900,1800], fx:l=>`Зона удара шире на ${l*12}%`},
+  {k:'anvil', name:'Наковальня мастера', ic:'anvil', cost:[80,220,550,1200], fx:l=>`Маркер ковки медленнее на ${l*8}%`},
+  {k:'bellows', name:'Кузнечные меха', ic:'wind', cost:[50,150,380,850], fx:l=>`Жар растёт быстрее, золотая зона шире на ${l*3}°`},
+  {k:'barrel', name:'Дубовый чан', ic:'drop', cost:[60,200,600], fx:l=>`Зона закалки шире на ${l*15}%`},
+  {k:'furnace', name:'Большой горн', ic:'flame', cost:[70,200,500,1100], fx:l=>`Плавка быстрее на ${l*15}%, мест в печи: ${2+l}`},
+  {k:'apprentice', name:'Подмастерье Мишутка', ic:'user', cost:[180,700], fx:l=>['Не нанят','Сам заказывает слитки для сюжетного заказа','Заказывает слитки для всех заказов на доске'][l]},
+  {k:'sign', name:'Резная вывеска', ic:'sign', cost:[120,350,800,1600], fx:l=>`Заказчики платят больше на ${l*10}%`},
+];
+
+/* ---------------- рисование предметов ---------------- */
+let uid = 0;
+function mixHex(a, b, t){
+  const p = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+  const A = p(a), B = p(b);
+  return '#' + A.map((v,i) => Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');
+}
+function partsSVG(parts, id, hot){
+  const out = [], hots = [];
+  for (const [k,d] of parts){
+    const sw = 'stroke="#1b120e" stroke-width="2.4" stroke-linejoin="round"';
+    if (k==='m' || k==='me'){
+      const fr = k==='me' ? ' fill-rule="evenodd"' : '';
+      out.push(`<path d="${d}" fill="url(#${id})"${fr} ${sw}/>`);
+      if (hot) hots.push(`<path d="${d}" fill="url(#${id}h)"${fr}/>`);
+    } else if (k==='w') out.push(`<path d="${d}" fill="#7b4a2a" ${sw}/>`);
+    else if (k==='d') out.push(`<path d="${d}" fill="#2a1d17"/>`);
+    else if (k==='g') out.push(`<path d="${d}" fill="#e8304a" stroke="#5a0d18" stroke-width="2"/>`);
+    else if (k==='s') out.push(`<path d="${d}" fill="#000" opacity=".28"/>`);
+    else if (k==='s2') out.push(`<path d="${d}" fill="#000" opacity=".12"/>`);
+  }
+  return out.join('') + (hot ? `<g class="hot">${hots.join('')}</g>` : '');
+}
+function gradDefs(id, mk){
+  const m = MATS[mk];
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m.c1}"/><stop offset=".5" stop-color="${mixHex(m.c1,m.c2,.45)}"/><stop offset="1" stop-color="${m.c2}"/></linearGradient>`+
+         `<radialGradient id="${id}h" cx=".5" cy=".55" r=".65"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#ffb42e"/><stop offset="1" stop-color="#ff3d0a"/></radialGradient>`;
+}
+// progress: 0 — слиток, 1 — готовое изделие
+function itemSVG(it, mk, o = {}){
+  const id = 'g' + (uid++);
+  const prog = o.progress ?? 1, hot = !!o.hot;
+  let body = '';
+  if (prog < 1){
+    const sc = 1 - prog * .25;
+    body += `<g opacity="${(1-prog).toFixed(2)}" transform="translate(50 54) scale(${sc}) translate(-50 -54)">${partsSVG(INGOT, id, hot)}</g>`;
+  }
+  if (prog > 0){
+    const sc = .55 + .45 * prog;
+    body += `<g opacity="${Math.min(1, prog*1.3).toFixed(2)}" transform="translate(50 50) scale(${sc}) translate(-50 -50)">${partsSVG(ITEMS[it].parts, id, hot)}</g>`;
+  }
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs>${gradDefs(id, mk)}</defs>${body}</svg>`;
+}
+const ingotSVG = mk => itemSVG('nails', mk, {progress:0});
+const itemName = o => o.title || cap(MATS[o.mat].adj[ITEMS[o.item].g] + ' ' + ITEMS[o.item].name);
+const starsTxt = (n, of = 5) => `<span class="stars">${Array.from({length:of},(_,i)=>`<span class="${i<n?'on':''}">★</span>`).join('')}</span>`;
+const initials = s => s.split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
+
+/* ---------------- сцена ---------------- */
+function bearSVG(withArm){
+  return `
+  <g id="bearBody">
+    <ellipse cx="350" cy="214" rx="22" ry="9" fill="#4a2c18"/><ellipse cx="396" cy="214" rx="22" ry="9" fill="#4a2c18"/>
+    <ellipse cx="408" cy="168" rx="16" ry="30" fill="#6b4126" transform="rotate(-18 408 168)"/>
+    <ellipse cx="372" cy="168" rx="50" ry="52" fill="url(#fur)"/>
+    <ellipse cx="368" cy="180" rx="31" ry="32" fill="#b07a4f"/>
+    <path d="M336 140q36 12 72 0l6 74q-42 10-84 0z" fill="url(#apronG)" stroke="#2a180e" stroke-width="2"/>
+    <path d="M340 140l14-30M404 140l-14-30" stroke="#3a2214" stroke-width="5" stroke-linecap="round"/>
+    <rect x="356" y="170" width="30" height="22" rx="5" fill="#5a3620" stroke="#2a180e" stroke-width="2"/>
+    <path d="M362 176h18" stroke="#8a5a36" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="342" cy="70" r="14" fill="#7e4f2e"/><circle cx="342" cy="70" r="7" fill="#c48b5e"/>
+    <circle cx="402" cy="70" r="14" fill="#7e4f2e"/><circle cx="402" cy="70" r="7" fill="#c48b5e"/>
+    <circle cx="372" cy="98" r="40" fill="url(#fur)"/>
+    <path d="M334 86q38-26 76 0l-2-9q-36-26-72 0z" fill="#c0392b" stroke="#6e1a12" stroke-width="1.5"/>
+    <path d="M406 80l16-7-3 15z" fill="#c0392b" stroke="#6e1a12" stroke-width="1.5"/>
+    <circle cx="350" cy="80" r="1.6" fill="#ffd0c0" opacity=".7"/><circle cx="365" cy="74" r="1.6" fill="#ffd0c0" opacity=".7"/><circle cx="382" cy="74" r="1.6" fill="#ffd0c0" opacity=".7"/><circle cx="396" cy="80" r="1.6" fill="#ffd0c0" opacity=".7"/>
+    <ellipse cx="372" cy="115" rx="20" ry="14" fill="#d9a675"/>
+    <ellipse cx="348" cy="108" rx="7" ry="4" fill="#ff8a7a" opacity=".35"/><ellipse cx="396" cy="108" rx="7" ry="4" fill="#ff8a7a" opacity=".35"/>
+    <g id="eyes"><ellipse cx="356" cy="93" rx="4.5" ry="5.5" fill="#1c120c"/><ellipse cx="388" cy="93" rx="4.5" ry="5.5" fill="#1c120c"/><circle cx="357.6" cy="91" r="1.6" fill="#fff"/><circle cx="389.6" cy="91" r="1.6" fill="#fff"/></g>
+    <ellipse cx="372" cy="107" rx="8" ry="6" fill="#2a1a12"/><ellipse cx="370" cy="105" rx="3" ry="1.6" fill="#fff" opacity=".5"/>
+    <path d="M372 113q0 6-6 8M372 113q0 6 6 8" stroke="#3a2416" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="352" cy="120" rx="4" ry="2" fill="#2a1a12" opacity=".25"/>
+  </g>
+  ${withArm ? `<g id="arm">
+    <line x1="340" y1="140" x2="308" y2="99" stroke="url(#furArm)" stroke-width="26" stroke-linecap="round"/>
+    <line x1="314" y1="107" x2="285" y2="70" stroke="#6b3f22" stroke-width="7" stroke-linecap="round"/>
+    <g transform="translate(287 72) rotate(-38)"><rect x="-19" y="-9" width="38" height="18" rx="4" fill="url(#steelG)" stroke="#1b120e" stroke-width="2.2"/><rect x="-19" y="-9" width="7" height="18" fill="#000" opacity=".22"/></g>
+    <circle cx="308" cy="100" r="13" fill="#7e4f2e"/><path d="M299 96q4-4 9-2M300 103q5-3 10-1" stroke="#4a2c18" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  </g>` : ''}`;
+}
+function sceneSVG(id, withArm){
+  const sky = CHAPTERS[S ? S.chapter : 0].sky;
+  return `<svg ${id?`id="${id}"`:''} viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2019"/><stop offset="1" stop-color="#1c140f"/></linearGradient>
+    <radialGradient id="fireGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".95"/><stop offset=".35" stop-color="#ff7a2f" stop-opacity=".5"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
+    <radialGradient id="fireCore" cx=".5" cy=".85" r=".85"><stop offset="0" stop-color="#fff2b0"/><stop offset=".3" stop-color="#ffb02e"/><stop offset=".7" stop-color="#e8470f"/><stop offset="1" stop-color="#5a1505"/></radialGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6540"/><stop offset="1" stop-color="#6a4126"/></linearGradient>
+    <linearGradient id="furArm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f5c39"/><stop offset="1" stop-color="#744628"/></linearGradient>
+    <linearGradient id="apronG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4027"/><stop offset="1" stop-color="#3e2415"/></linearGradient>
+    <linearGradient id="steelG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d2dc"/><stop offset="1" stop-color="#4d5560"/></linearGradient>
+    <linearGradient id="anvilG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d747d"/><stop offset=".2" stop-color="#434950"/><stop offset="1" stop-color="#23272c"/></linearGradient>
+    <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+    <linearGradient id="ingotHot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".5" stop-color="#ffa22e"/><stop offset="1" stop-color="#d8400e"/></linearGradient>
+    <pattern id="bricks" width="44" height="22" patternUnits="userSpaceOnUse"><path d="M0 .5H44M0 11.5H44M22 0V11M0 11V22M44 11V22" stroke="#3d2b21" stroke-width="1.4" fill="none"/></pattern>
+  </defs>
+  <rect width="480" height="270" fill="url(#wallG)"/>
+  <rect width="480" height="214" fill="url(#bricks)" opacity=".8"/>
+  <g>
+    <rect x="418" y="18" width="50" height="46" rx="4" fill="url(#skyG)" stroke="#1a110d" stroke-width="4"/>
+    <circle cx="452" cy="32" r="6" fill="#fff4c8" opacity=".9"/><circle cx="428" cy="28" r="1" fill="#fff"/><circle cx="440" cy="48" r="1" fill="#fff" opacity=".8"/><circle cx="458" cy="52" r=".9" fill="#fff"/>
+    <path d="M418 64l14-14 10 8 12-12 14 14v4h-50z" fill="#0b0f1c" opacity=".7"/>
+    <path d="M443 18v46M418 41h50" stroke="#1a110d" stroke-width="3"/>
+  </g>
+  <ellipse class="glow" cx="100" cy="160" rx="190" ry="130" fill="url(#fireGlow)"/>
+  <rect x="178" y="46" width="96" height="6" rx="2" fill="#5a3620"/>
+  <path d="M186 46v-10h16v10M208 46v-8h14v8M228 46v-12h12v12" fill="#4b525b" stroke="#1b120e" stroke-width="1.5"/>
+  <path d="M252 46v-14h14v14" fill="#a8642f" stroke="#1b120e" stroke-width="1.5"/>
+  <path d="M196 66l8 52M212 66l-8 52" stroke="#3b3f45" stroke-width="3.5" stroke-linecap="round"/><circle cx="204" cy="66" r="3" fill="#2a2d31"/>
+  <path d="M226 74c-8 12-8 26 0 34 4 4 16 4 20 0 8-8 8-22 0-34l-6 3c4 7 4 19 0 24-2 2-6 2-8 0-4-5-4-17 0-24z" fill="#6d747d" stroke="#1b120e" stroke-width="1.5"/>
+  <rect x="80" y="0" width="40" height="72" fill="#33261f"/><rect x="76" y="64" width="48" height="10" fill="#2a1f19"/>
+  <path d="M28 214V110q2-42 72-46 70 4 72 46v104z" fill="#3e2e26" stroke="#1a110d" stroke-width="3"/>
+  <path d="M40 120h24M136 120h24M36 150h18M146 150h18M38 182h20M142 182h20M70 90h20M110 90h20" stroke="#2c201a" stroke-width="2"/>
+  <path d="M60 202v-52q0-34 40-36 40 2 40 36v52z" fill="url(#fireCore)" stroke="#1a110d" stroke-width="3"/>
+  <path class="flame" d="M70 202q-6-28 8-42 2 14 10 18-2-22 14-36 4 20 14 26 6-12 2-24 18 16 14 58z" fill="#ffcf6b" opacity=".85"/>
+  <path class="flame f2" d="M82 202q-4-18 6-28 4 10 10 10 0-14 10-22 4 14 10 18 6 12 2 22z" fill="#fff2c0" opacity=".9"/>
+  <path class="flame f3" d="M66 202q0-14 8-20 2 8 6 10M118 202q4-16 12-20 2 8 0 20" fill="#ff8a2a" opacity=".8"/>
+  <path d="M62 202q10-8 22-4 10-6 22 0 12-6 22 0 8-2 12 4z" fill="#3a140a"/>
+  <circle cx="80" cy="198" r="4" fill="#ff6a1f"/><circle cx="104" cy="199" r="3.5" fill="#ffb02e"/><circle cx="124" cy="198" r="4" fill="#ff6a1f"/>
+  <rect y="212" width="480" height="58" fill="#24170f"/>
+  <path d="M0 212H480M0 236H480M60 212v24M170 236v34M290 212v24M400 236v34M120 236v34" stroke="#1a100a" stroke-width="2"/>
+  <ellipse cx="250" cy="226" rx="120" ry="10" fill="#000" opacity=".25"/>
+  <g>
+    <path d="M432 176h40l-4 38h-32z" fill="#7b4a2a" stroke="#1a110d" stroke-width="2.5"/>
+    <path d="M433 186h38M435 202h34" stroke="#4b2c18" stroke-width="3"/>
+    <ellipse cx="452" cy="177" rx="20" ry="4.5" fill="#2a6f9a" stroke="#1a110d" stroke-width="2"/>
+    <ellipse cx="447" cy="176" rx="8" ry="1.5" fill="#bfe9ff" opacity=".6"/>
+  </g>
+  <rect x="214" y="198" width="74" height="16" rx="3" fill="#6b3f22" stroke="#1a110d" stroke-width="2"/>
+  <path d="M200 166h102q4 0 4 4v8q0 4-4 4h-14l-8 10h10v8h-78v-8h10l-8-10h-8q-10 0-16-6l-14-8q12 2 24-2z" fill="url(#anvilG)" stroke="#0f0c0a" stroke-width="2.5"/>
+  <path d="M202 168h98" stroke="#9aa3ad" stroke-width="2" opacity=".6"/>
+  <rect id="sceneIngot" x="238" y="157" width="32" height="10" rx="2.5" fill="url(#ingotHot)" stroke="#5a1505" stroke-width="1.5" opacity="0"/>
+  ${bearSVG(withArm)}
+  </svg>`;
+}
+function svgPt(x, y){
+  const el = $('#scene'); if (!el) return [innerWidth/2, innerHeight/2];
+  const r = el.getBoundingClientRect();
+  const s = Math.max(r.width/480, r.height/270); // slice
+  const ox = r.left + (r.width - 480*s)/2, oy = r.top + (r.height - 270*s)/2;
+  return [ox + x*s, oy + y*s];
+}
+
+/* ---------------- звук ---------------- */
+const SND = {
+  ctx:null, on:true, m:null, nb:null, bel:null,
+  init(){
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    this.ctx = new C(); this.m = this.ctx.createGain(); this.m.gain.value = this.on ? .55 : 0; this.m.connect(this.ctx.destination);
+    const len = this.ctx.sampleRate; this.nb = this.ctx.createBuffer(1, len, len);
+    const d = this.nb.getChannelData(0); for (let i=0;i<len;i++) d[i] = Math.random()*2-1;
+  },
+  set(on){ this.on = on; if (this.m) this.m.gain.setTargetAtTime(on ? .55 : 0, this.ctx.currentTime, .05); },
+  env(g, t, a, peak, dur){ g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t+a); g.gain.exponentialRampToValueAtTime(0.0001, t+dur); },
+  tone(f, dur, type='sine', peak=.2, to=null, delay=0){
+    if (!this.ctx) return; const t = this.ctx.currentTime + delay;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t+dur);
+    this.env(g, t, .005, peak, dur); o.connect(g); g.connect(this.m); o.start(t); o.stop(t+dur+.05);
+  },
+  noise(dur, ftype, freq, peak, q=1, delay=0, a=.004){
+    if (!this.ctx) return; const t = this.ctx.currentTime + delay;
+    const s = this.ctx.createBufferSource(); s.buffer = this.nb; s.loop = true;
+    const f = this.ctx.createBiquadFilter(); f.type = ftype; f.frequency.value = freq; f.Q.value = q;
+    const g = this.ctx.createGain(); this.env(g, t, a, peak, dur);
+    s.connect(f); f.connect(g); g.connect(this.m); s.start(t, Math.random()*.5); s.stop(t+dur+.05);
+  },
+  clang(q){
+    const b = 380 + Math.random()*60 + (q==='perfect'?120:0);
+    [1, 2.76, 5.4, 8.93].forEach((r,i) => this.tone(b*r, .5 - i*.08, 'sine', [.22,.12,.07,.04][i] * (q==='miss'?.4:1)));
+    this.noise(.08, 'bandpass', 3200, .35, .8);
+    this.tone(90, .15, 'sine', .35, 50);
+    if (q==='perfect') this.tone(1760, .25, 'triangle', .06, null, .02);
+  },
+  thud(){ this.tone(120, .25, 'sine', .4, 55); this.noise(.15, 'lowpass', 500, .35); },
+  coin(){ this.tone(1320, .08, 'square', .05); this.tone(1760, .16, 'square', .05, null, .07); },
+  click(){ this.tone(820, .05, 'triangle', .07); },
+  star(i){ this.tone(523*Math.pow(1.26, i), .22, 'triangle', .14); },
+  sizzle(){ this.noise(1.3, 'highpass', 2600, .22, .7, 0, .02); this.noise(.5, 'bandpass', 900, .12, 1); },
+  fail(){ this.tone(330, .35, 'sawtooth', .07, 160); this.tone(247, .45, 'sawtooth', .06, 120, .15); },
+  ding(){ this.tone(988, .3, 'sine', .08); this.tone(1480, .4, 'sine', .04, null, .05); },
+  fanfare(){ [523,659,784,1047].forEach((f,i) => this.tone(f, .35, 'triangle', .12, null, i*.12)); this.tone(1047, .9, 'sine', .08, null, .5); },
+  bellows(on){
+    if (!this.ctx) return;
+    if (on && !this.bel){
+      const s = this.ctx.createBufferSource(); s.buffer = this.nb; s.loop = true;
+      const f = this.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = .6;
+      const g = this.ctx.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(.22, this.ctx.currentTime, .08);
+      s.connect(f); f.connect(g); g.connect(this.m); s.start(); this.bel = {s, g, f};
+    } else if (!on && this.bel){
+      const b = this.bel; this.bel = null; b.g.gain.setTargetAtTime(0, this.ctx.currentTime, .08); b.s.stop(this.ctx.currentTime + .4);
+    }
+  },
+};
+
+/* ---------------- частицы ---------------- */
+const FX = {
+  c:null, x:null, ps:[], dpr:1, emberT:0,
+  init(){ this.c = $('#fx'); this.x = this.c.getContext('2d'); this.resize(); addEventListener('resize', () => this.resize()); },
+  resize(){ this.dpr = Math.min(2, devicePixelRatio || 1); this.c.width = innerWidth*this.dpr; this.c.height = innerHeight*this.dpr; },
+  sparks(x, y, n, pow=1, hue=34){
+    for (let i=0;i<n;i++){
+      const a = -Math.PI/2 + rand(-1.25, 1.25), v = rand(140, 520)*pow;
+      this.ps.push({t:'s', x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:0, max:rand(.35,.9), w:rand(1.2,2.6), h:hue+rand(-12,16)});
+    }
+  },
+  steam(x, y, n){ for (let i=0;i<n;i++) this.ps.push({t:'st', x:x+rand(-14,14), y, vx:rand(-12,12), vy:rand(-70,-30), life:0, max:rand(1,1.8), r:rand(6,14)}); },
+  update(dt){
+    const sw = $('#scene');
+    if (sw && !document.hidden){
+      this.emberT -= dt;
+      const r = sw.getBoundingClientRect();
+      if (this.emberT <= 0 && r.bottom > 0 && r.top < innerHeight){
+        this.emberT = (F && F.stage === 'heat' && F.h.hold) ? .03 : .13;
+        const [x, y] = svgPt(rand(70,130), 160);
+        const s = r.width/480;
+        this.ps.push({t:'e', x, y, vx:rand(-12,12)*s, vy:rand(-55,-25)*s, life:0, max:rand(1.6,3.2), r:rand(1,2.4)*Math.max(.7,s), ph:rand(0,6), top:r.top});
+      }
+    }
+    const ctx = this.x, d = this.dpr; ctx.clearRect(0, 0, this.c.width, this.c.height);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i=this.ps.length-1;i>=0;i--){
+      const p = this.ps[i]; p.life += dt; const k = p.life/p.max;
+      if (k >= 1){ this.ps.splice(i,1); continue; }
+      if (p.t==='s'){
+        p.vy += 900*dt; p.vx *= .985; p.x += p.vx*dt; p.y += p.vy*dt;
+        ctx.strokeStyle = `hsla(${p.h},100%,${70 - k*25}%,${1-k})`; ctx.lineWidth = p.w*d; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p.x*d, p.y*d); ctx.lineTo((p.x - p.vx*.025)*d, (p.y - p.vy*.025)*d); ctx.stroke();
+      } else if (p.t==='e'){
+        p.x += (p.vx + Math.sin(p.life*3 + p.ph)*10)*dt; p.y += p.vy*dt;
+        if (p.y < p.top) { p.life = p.max; continue; }
+        const a = Math.sin(k*Math.PI) * .9;
+        ctx.fillStyle = `rgba(255,${150+Math.floor(80*(1-k))},60,${a})`;
+        ctx.beginPath(); ctx.arc(p.x*d, p.y*d, p.r*d, 0, 7); ctx.fill();
+      } else if (p.t==='st'){
+        ctx.globalCompositeOperation = 'source-over';
+        p.x += p.vx*dt; p.y += p.vy*dt; p.r += 14*dt;
+        ctx.fillStyle = `rgba(220,235,245,${.35*(1-k)})`;
+        ctx.beginPath(); ctx.arc(p.x*d, p.y*d, p.r*d, 0, 7); ctx.fill();
+        ctx.globalCompositeOperation = 'lighter';
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  },
+};
+function floatText(txt, x, y, cls){
+  const e = document.createElement('div'); e.className = 'ftext ' + cls; e.textContent = txt;
+  e.style.left = x + 'px'; e.style.top = y + 'px'; document.body.appendChild(e);
+  setTimeout(() => e.remove(), 950);
+}
+function toast(html){
+  const e = document.createElement('div'); e.className = 'toast'; e.innerHTML = html;
+  $('#toasts').appendChild(e); setTimeout(() => e.remove(), 2700);
+}
+function flyCoins(fromEl, n){
+  const a = fromEl.getBoundingClientRect(), b = $('#coinChip').getBoundingClientRect();
+  for (let i=0;i<n;i++){
+    const c = document.createElement('div'); c.className = 'flycoin'; c.innerHTML = IC.coin.replace('class="ic"','width="20" height="20"');
+    const sx = a.left + a.width/2 + rand(-30,30), sy = a.top + a.height/2 + rand(-10,10);
+    c.style.left = sx + 'px'; c.style.top = sy + 'px'; document.body.appendChild(c);
+    setTimeout(() => { c.style.transform = `translate(${b.left + 22 - sx}px,${b.top + 10 - sy}px) scale(.8)`; c.style.opacity = '0'; }, 20 + i*45);
+    setTimeout(() => { c.remove(); if (i % 2 === 0) SND.coin(); }, 800 + i*45);
+  }
+}
+
+/* ---------------- состояние ---------------- */
+const KEY = 'koval_forge_v1';
+let S = null, F = null, sideTab = 'furnace';
+function newState(){
+  const s = {v:1, coins:30, rep:0, chapter:0, storyIdx:0, done:false,
+    ing:{}, queue:[], up:{}, fillers:[], active:null, sound:true,
+    stats:{orders:0, stars5:0, perfect:0, strikes:0, earned:0, time:0}};
+  MAT_ORDER.forEach(m => s.ing[m] = 0); s.ing.iron = 2;
+  UPS.forEach(u => s.up[u.k] = 0);
+  return s;
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function load(){
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (!s || s.v !== 1) return null;
+    const base = newState();
+    for (const k in base) if (s[k] === undefined) s[k] = base[k];
+    MAT_ORDER.forEach(m => { if (s.ing[m] == null) s.ing[m] = 0; });
+    UPS.forEach(u => { if (s.up[u.k] == null) s.up[u.k] = 0; });
+    return s;
+  } catch(e){ return null; }
+}
+const slots = () => 2 + S.up.furnace;
+const smeltTime = m => MATS[m].smelt * (1 - .15*S.up.furnace);
+const queued = m => S.queue.filter(q => q.mat === m).length;
+const unlockedMats = () => CHAPTERS[S.chapter].mats;
+
+function newFiller(ch){
+  const C = CHAPTERS[ch], item = pick(C.items), mat = pick(C.fillMats);
+  const tier = MAT_ORDER.indexOf(mat) <= 1 ? 0 : MAT_ORDER.indexOf(mat) - 1;
+  const qty = ch >= 3 ? 1 : (Math.random() < .5 ? 1 : 2);
+  const n = 3 + Math.min(3, tier) + (Math.random() < .5 ? 0 : 1);
+  return {id:'f' + Math.random().toString(36).slice(2,9), cust:pick(C.folk), col:pick(COLS), item, mat, qty, n,
+    min:C.fillMin, pay:Math.round(MATS[mat].price*qty*1.6 + 6*n*(1+ch)), rep:C.fillRep, q:pick(FOLK_Q)};
+}
+function ensureFillers(){ while (S.fillers.length < 2) S.fillers.push(newFiller(S.chapter)); }
+function storyOrder(){
+  const list = STORY[S.chapter];
+  if (S.storyIdx >= list.length) return null;
+  return {...list[S.storyIdx], id:`s${S.chapter}_${S.storyIdx}`, story:true};
+}
+function boardOrders(){ const s = storyOrder(); return (s ? [s] : []).concat(S.fillers); }
+
+/* ---------------- плавильня ---------------- */
+function enqueue(m, n = 1, silent){
+  let done = 0;
+  for (let i=0;i<n;i++){
+    if (S.coins < MATS[m].price) break;
+    S.coins -= MATS[m].price; S.queue.push({mat:m, t:smeltTime(m), total:smeltTime(m)}); done++;
+  }
+  if (!done && !silent) toast(`${IC.coin} Не хватает монет на руду`);
+  if (done && !silent) SND.click();
+  return done;
+}
+function updateFurnace(dt){
+  let changed = false;
+  for (let i=0;i<Math.min(slots(), S.queue.length);i++){
+    const q = S.queue[i]; q.t -= dt;
+    if (q.t <= 0){ S.ing[q.mat]++; S.queue.splice(i,1); i--; changed = true; SND.ding(); }
+  }
+  if (S.up.apprentice > 0){
+    appT -= dt;
+    if (appT <= 0){
+      appT = .6;
+      const list = S.up.apprentice >= 2 ? boardOrders() : [storyOrder()].filter(Boolean);
+      const need = {};
+      list.forEach(o => { if (!(F && F.order.id === o.id)) need[o.mat] = Math.max(need[o.mat]||0, o.qty); });
+      for (const m in need){
+        if (S.ing[m] + queued(m) < need[m] && S.queue.length < 10 && enqueue(m, 1, true)) { changed = true; break; }
+      }
+    }
+  }
+  if (changed) renderAll();
+  // прогресс-бары
+  document.querySelectorAll('[data-qi]').forEach(el => {
+    const q = S.queue[+el.dataset.qi];
+    if (q) el.style.width = (100*(1 - q.t/q.total)).toFixed(1) + '%';
+  });
+}
+let appT = 0;
+
+/* ---------------- рендер ---------------- */
+let shownCoins = 0;
+function renderTop(){
+  $('#logo').innerHTML = `<svg viewBox="320 40 110 100">${bearHeadOnly()}</svg><div><b>КОВАЛЬ</b><small>кузница медведя</small></div>`;
+  const C = CHAPTERS[S.chapter], next = CHAPTERS[S.chapter+1];
+  const total = STORY[S.chapter].length;
+  $('#chChip').innerHTML = `<small>${C.sub} · ${Math.min(S.storyIdx,total)}/${total}</small><span>${C.name}</span>`;
+  const need = next ? next.need : S.rep, pct = next ? clamp(S.rep/need,0,1)*100 : 100;
+  $('#repChip').innerHTML = `${IC.rep}<b>${fmt(S.rep)}</b><span class="lbl">${next ? '/ '+need : 'легенда'}</span><div class="rbar"><i style="width:${pct}%"></i></div>`;
+  $('#coinChip').innerHTML = `${IC.coin}<b id="coinVal">${fmt(shownCoins)}</b>`;
+  $('#sndBtn').innerHTML = S.sound ? IC.sndOn : IC.sndOff;
+  $('#menuBtn').innerHTML = IC.menu;
+}
+function bearHeadOnly(){
+  return `<defs><linearGradient id="furL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6540"/><stop offset="1" stop-color="#6a4126"/></linearGradient></defs>
+  <circle cx="342" cy="70" r="14" fill="#7e4f2e"/><circle cx="342" cy="70" r="7" fill="#c48b5e"/><circle cx="402" cy="70" r="14" fill="#7e4f2e"/><circle cx="402" cy="70" r="7" fill="#c48b5e"/>
+  <circle cx="372" cy="98" r="40" fill="url(#furL)"/><path d="M334 86q38-26 76 0l-2-9q-36-26-72 0z" fill="#c0392b"/>
+  <ellipse cx="372" cy="115" rx="20" ry="14" fill="#d9a675"/><ellipse cx="356" cy="93" rx="4.5" ry="5.5" fill="#1c120c"/><ellipse cx="388" cy="93" rx="4.5" ry="5.5" fill="#1c120c"/>
+  <circle cx="357.6" cy="91" r="1.6" fill="#fff"/><circle cx="389.6" cy="91" r="1.6" fill="#fff"/><ellipse cx="372" cy="107" rx="8" ry="6" fill="#2a1a12"/>`;
+}
+function tickCoins(dt){
+  if (Math.abs(shownCoins - S.coins) < .5) { if (shownCoins !== S.coins){ shownCoins = S.coins; const e=$('#coinVal'); if(e) e.textContent = fmt(shownCoins);} return; }
+  shownCoins += (S.coins - shownCoins) * Math.min(1, dt*8);
+  const e = $('#coinVal'); if (e) e.textContent = fmt(shownCoins);
+}
+function orderCard(o){
+  const m = MATS[o.mat], have = S.ing[o.mat], ok = have >= o.qty;
+  const isActive = F && F.order.id === o.id;
+  const missing = o.qty - have, cost = Math.max(0, missing - queued(o.mat)) * m.price;
+  let btn;
+  if (isActive) btn = `<button class="btn w" disabled>В работе…</button>`;
+  else if (ok) btn = `<button class="btn w ${o.story?'gold':''}" data-act="take" data-id="${o.id}" ${F?'disabled':''}>${F?'Кузница занята':'Взять в работу'}</button>`;
+  else if (queued(o.mat) >= missing) btn = `<button class="btn sec w" disabled>Слитки плавятся…</button>`;
+  else btn = `<button class="btn sec w" data-act="buyfor" data-id="${o.id}">Переплавить ${missing - queued(o.mat)} · ${cost} ${IC.coin}</button>`;
+  return `<div class="card ${o.story?'story':''} ${isActive?'active':''}">
+    ${o.story ? `<span class="tag ${o.final?'final':''}">${o.final?'Финал главы':'Сюжет'}</span>` : `<button class="x" data-act="decline" data-id="${o.id}" title="Отказаться">×</button>`}
+    <div class="cust"><div class="ava" style="background:linear-gradient(180deg,${o.col},${mixHex(o.col,'#000000',.35)})">${initials(o.cust)}</div><div><b>${o.cust}</b><small>${o.story?CHAPTERS[S.chapter].name:'Горожанин'}</small></div></div>
+    <div class="quote">«${o.q}»</div>
+    <div class="oitem"><div class="thumb" style="--g:${m.glow}">${itemSVG(o.item, o.mat)}</div>
+      <div class="oinfo"><b>${itemName(o)}</b>
+        <div class="req"><span class="${ok?'ok':'no'}">${m.name}: ${have}/${o.qty}</span><span>ударов: ${o.n}</span></div>
+        <div class="req"><span>мин. ${starsTxt(o.min)}</span></div>
+        <div class="reward"><span>${IC.coin}${fmt(o.pay * (1+.1*S.up.sign))}</span><span>${IC.rep}+${o.rep}</span></div>
+      </div></div>
+    <div class="cardbtns">${btn}</div></div>`;
+}
+function renderOrders(){
+  ensureFillers();
+  const s = storyOrder(); let html = '';
+  if (s) html += orderCard(s);
+  else {
+    const next = CHAPTERS[S.chapter+1];
+    if (next){
+      html += `<div class="card story locked"><b>${next.sub}: ${next.name}</b>Сюжет главы пройден! Чтобы вас позвали дальше, нужна репутация <b style="display:inline;font-family:Rubik">${next.need}</b>. Выполняйте заказы горожан.<div class="rbar"><i style="width:${clamp(S.rep/next.need,0,1)*100}%"></i></div>${fmt(S.rep)} / ${next.need}</div>`;
+    } else html += `<div class="card story locked"><b>Легенда выкована</b>Все сюжетные заказы выполнены. Кузница открыта для свободной игры.</div>`;
+  }
+  html += S.fillers.map(orderCard).join('');
+  $('#orderList').innerHTML = html;
+  $('#ordersSub').textContent = `${S.stats.orders} выполнено`;
+}
+function renderSide(){
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === sideTab));
+  const canBuy = UPS.some(u => S.up[u.k] < u.cost.length && S.coins >= u.cost[S.up[u.k]]);
+  const ub = $('#tabs [data-t="ups"]'); ub.innerHTML = 'Мастерская' + (canBuy ? '<span class="dot"></span>' : '');
+  if (sideTab === 'furnace'){
+    const need = new Set(boardOrders().filter(o => S.ing[o.mat] < o.qty).map(o => o.mat));
+    let q = S.queue.length ? S.queue.map((x,i) => `<div class="qi ${i>=slots()?'wait':''}">${ingotSVG(x.mat)}<div style="flex:1"><div style="display:flex;justify-content:space-between"><span>${MATS[x.mat].name}</span><span style="color:var(--dim)">${i>=slots()?'в очереди':'плавится'}</span></div><div class="pbar" style="margin-top:5px"><i data-qi="${i}"></i></div></div></div>`).join('')
+      : `<div class="empty">Печь ждёт руду. Мест в печи: ${slots()}</div>`;
+    const rows = unlockedMats().map(mk => {
+      const m = MATS[mk];
+      return `<div class="mrow ${need.has(mk)?'need':''}"><div class="mi" style="--g:${m.glow}">${ingotSVG(mk)}</div>
+        <div class="mn"><b>${m.name}</b><small>${m.price} ${IC.coin} · ${smeltTime(mk).toFixed(1)} с</small></div>
+        <div class="cnt">${S.ing[mk]}</div>
+        <div class="mbtns"><button class="btn sm" data-act="buy" data-m="${mk}" data-n="1" ${S.coins<m.price?'disabled':''}>+1</button><button class="btn sm sec" data-act="buy" data-m="${mk}" data-n="3" ${S.coins<m.price*3?'disabled':''}>+3</button></div></div>`;
+    }).join('');
+    $('#sideBody').innerHTML = `<div class="sect">Печь · ${Math.min(S.queue.length,slots())}/${slots()}</div><div class="queue">${q}</div><div class="sect">Слитки на складе</div>${rows}
+      <div class="empty" style="text-align:left;line-height:1.45">Купите руду — печь переплавит её в слитки. Каждый заказ требует слитки своего металла.</div>`;
+  } else {
+    $('#sideBody').innerHTML = UPS.map(u => {
+      const l = S.up[u.k], max = u.cost.length, c = u.cost[l];
+      return `<div class="ucard"><div class="uic">${IC[u.ic]}</div><div class="ub"><b>${u.name}</b>
+        <div class="pips">${Array.from({length:max},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</div>
+        <p>${l>0?u.fx(l):'Сейчас: базовый уровень'}${l<max?`<br><em>→ ${u.fx(l+1)}</em>`:''}</p>
+        ${l<max ? `<button class="btn sm" data-act="up" data-k="${u.k}" ${S.coins<c?'disabled':''}>Улучшить · ${fmt(c)} ${IC.coin}</button>` : `<div class="maxed">Максимальный уровень</div>`}
+      </div></div>`;
+    }).join('');
+  }
+}
+function renderScene(){
+  $('#sceneWrap').innerHTML = sceneSVG('scene', true);
+}
+function renderAll(){ renderTop(); renderOrders(); renderSide(); }
+
+/* ---------------- кузня: этапы ---------------- */
+function params(o){
+  const d = DIFF[o.mat], u = S.up;
+  return {gw:Math.min(.55, d.gw*(1+.12*u.hammer)), pz:.34, speed:d.sp*(1-.08*u.anvil),
+    zoneW:d.zone + 3*u.bellows, heatRate:50 + 12*u.bellows, decay:26 - 3*u.bellows, need:1.2,
+    qgw:.2*(1+.15*u.barrel), qspeed:.55 + .08*MAT_ORDER.indexOf(o.mat)};
+}
+function renderIdle(){
+  setSceneIngot(0, false);
+  const first = S.stats.orders < 2;
+  $('#forge').innerHTML = `<div class="idle fp">
+    <h3>${first ? 'Кузница разожжена' : 'Наковальня свободна'}</h3>
+    <p>${first ? 'Возьмите заказ из списка. Каждая вещь куётся в три шага. Чем точнее вы попадаете, тем больше звёзд и тем щедрее заказчик.' : 'Выберите следующий заказ. Не хватает слитков? Переплавьте руду в плавильне справа.'}</p>
+    <div class="tips"><div class="tip"><b>1 · Нагрев</b>Держите <kbd>Пробел</kbd>, чтобы раздувать меха. Удерживайте жар в золотой зоне.</div>
+    <div class="tip"><b>2 · Ковка</b>Жмите <kbd>Пробел</kbd> или кликайте, когда маркер в зоне. Центр зоны — идеальный удар.</div>
+    <div class="tip"><b>3 · Закалка</b>Опустите вещь в чан, когда остывающий маркер в голубой зоне.</div></div></div>`;
+}
+function setSceneIngot(hot, show){
+  const e = $('#sceneIngot'); if (!e) return;
+  e.setAttribute('opacity', show ? (.35 + .65*hot).toFixed(2) : 0);
+}
+function workHTML(prog, hot, cls=''){
+  return `<div class="work ${cls}" id="work" style="--hot:${hot}">${itemSVG(F.order.item, F.order.mat, {progress:prog, hot:true})}</div>`;
+}
+function startOrder(id){
+  if (F) return;
+  const o = boardOrders().find(x => x.id === id); if (!o) return;
+  if (S.ing[o.mat] < o.qty) return;
+  S.ing[o.mat] -= o.qty; S.active = {id:o.id, mat:o.mat, qty:o.qty};
+  F = {order:o, p:params(o), stage:'heat', sc:{}};
+  SND.click(); renderAll(); beginHeat(); save();
+  $('#stage').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function beginHeat(){
+  const p = F.p, c = rand(60, 74);
+  F.stage = 'heat';
+  F.h = {temp:18, t:0, in:0, over:0, hold:false, min:c - p.zoneW/2, max:c + p.zoneW/2, done:false, warned:false};
+  $('#forge').innerHTML = `<div class="fp">
+    <div class="shead"><span class="step">1 / 3</span><h3>Нагрев · ${itemName(F.order)}</h3><p>Зажмите <kbd>Пробел</kbd> или кнопку: меха раздувают огонь. Держите жар в золотой зоне, не перегревайте металл.</p></div>
+    <div class="forge-row">${workHTML(0, .1)}
+      <div class="controls">
+        <div class="meter heat"><div class="zone" style="left:${F.h.min}%;width:${p.zoneW}%"></div><div class="needle" id="needle" style="left:18%"></div></div>
+        <div class="sub"><span>В зоне</span><div class="pbar"><i id="zprog"></i></div><span id="hlbl">0.0 / ${p.need} с</span></div>
+        <button class="btn big" id="bellowsBtn" data-hold="1">${IC.wind} Раздувать меха</button>
+      </div></div></div>`;
+  document.body.classList.remove('heating');
+}
+function beginForge(){
+  const p = F.p;
+  F.stage = 'forge';
+  F.g = {i:0, n:F.order.n, p:.05, dir:1, speed:p.speed, zc:.5, lock:.25, res:[], combo:0, hot:.9};
+  F.g.zc = newZone();
+  $('#forge').innerHTML = `<div class="fp">
+    <div class="shead"><span class="step">2 / 3</span><h3>Ковка · <span id="strk">удар 1 из ${F.g.n}</span></h3><p>Жмите <kbd>Пробел</kbd> или кликайте по кузне, когда маркер в оранжевой зоне. Яркий центр — идеальный удар.</p></div>
+    <div class="forge-row">${workHTML(0, .9)}
+      <div class="controls">
+        <div class="meter forge" id="fmeter"><div class="zone" id="fzone"><div class="pz" style="width:${p.pz*100}%"></div></div><div class="needle" id="needle"></div></div>
+        <div class="sub"><div class="dots" id="dots">${'<i></i>'.repeat(F.g.n)}</div><span class="combo" id="combo"></span></div>
+        <button class="btn big" data-strike="1">${IC.hammer} Ударить</button>
+      </div></div></div>`;
+  placeZone('#fzone', F.g.zc, p.gw);
+}
+function newZone(){ const w = F.p.gw; return rand(w/2 + .03, 1 - w/2 - .03); }
+function placeZone(sel, c, w){ const z = $(sel); if (z){ z.style.left = ((c - w/2)*100) + '%'; z.style.width = (w*100) + '%'; } }
+function beginQuench(){
+  const p = F.p;
+  F.stage = 'quench';
+  F.q = {p:0, wait:.7, zc:rand(.5, .85), done:false};
+  $('#forge').innerHTML = `<div class="fp">
+    <div class="shead"><span class="step">3 / 3</span><h3>Закалка</h3><p>Металл остывает. Нажмите <kbd>Пробел</kbd> или кнопку, когда маркер в голубой зоне: так вещь станет прочной.</p></div>
+    <div class="forge-row">${workHTML(1, .75)}
+      <div class="controls">
+        <div class="meter quench" id="qmeter"><div class="zone" id="qzone"><div class="pz" style="width:${p.pz*100}%"></div></div><div class="needle" id="needle" style="left:0"></div></div>
+        <div class="sub"><span>горячо</span><div style="flex:1"></div><span>холодно</span></div>
+        <button class="btn big ice" data-quench="1">${IC.drop} Опустить в чан</button>
+      </div></div></div>`;
+  placeZone('#qzone', F.q.zc, p.qgw);
+}
+function judge(pos, c, w, pz){
+  const d = Math.abs(pos - c);
+  if (d <= w*pz/2) return ['perfect', 1];
+  if (d <= w/2) return ['good', .7];
+  return ['miss', .2];
+}
+const LBL = {perfect:'Идеально!', good:'Хорошо', miss:'Мимо'};
+function strike(){
+  if (!F || F.stage !== 'forge') return;
+  const G = F.g; if (G.lock > 0 || G.i >= G.n) return;
+  const [r, s] = judge(G.p, G.zc, F.p.gw, F.p.pz);
+  G.res.push(s); G.i++; G.lock = .26;
+  S.stats.strikes++; if (r === 'perfect') S.stats.perfect++;
+  G.combo = r === 'perfect' ? G.combo + 1 : 0;
+  const dots = $('#dots').children; if (dots[G.i-1]) dots[G.i-1].className = r;
+  $('#combo').textContent = G.combo >= 2 ? `Серия ×${G.combo}` : '';
+  const m = $('#fmeter'); m.className = 'meter forge'; void m.offsetWidth; m.classList.add('flash-' + r);
+  const nr = $('#needle').getBoundingClientRect(); floatText(LBL[r], nr.left, nr.top - 6, r);
+  // анимация медведя
+  const st = $('#stage'); st.classList.remove('swing'); void st.offsetWidth; st.classList.add('swing');
+  setTimeout(() => {
+    const [x, y] = svgPt(256, 158);
+    if (r === 'miss'){ SND.thud(); FX.sparks(x, y, 6, .5); }
+    else { SND.clang(r); FX.sparks(x, y, r === 'perfect' ? 46 : 22, r === 'perfect' ? 1.15 : .8); }
+    if (r === 'perfect'){ st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); }
+    const w = $('#work');
+    if (w){ w.innerHTML = itemSVG(F.order.item, F.order.mat, {progress:G.i/G.n, hot:true}); w.classList.remove('hit'); void w.offsetWidth; w.classList.add('hit'); }
+  }, 210);
+  if (G.i >= G.n){
+    F.sc.forge = G.res.reduce((a,b) => a+b, 0) / G.n; G.lock = 99;
+    setTimeout(() => { if (F && F.stage === 'forge') beginQuench(); }, 750);
+  } else {
+    G.zc = newZone(); G.speed *= 1.04; placeZone('#fzone', G.zc, F.p.gw);
+    $('#strk').textContent = `удар ${G.i+1} из ${G.n}`;
+  }
+}
+function quench(){
+  if (!F || F.stage !== 'quench' || F.q.done || F.q.wait > 0) return;
+  const Q = F.q; Q.done = true;
+  const [r, s] = judge(Q.p, Q.zc, F.p.qgw, F.p.pz);
+  F.sc.quench = s;
+  const m = $('#qmeter'); m.classList.add('flash-' + r);
+  const nr = $('#needle').getBoundingClientRect(); floatText(LBL[r], nr.left, nr.top - 6, r);
+  SND.sizzle();
+  const [x, y] = svgPt(452, 176); FX.steam(x, y, 26);
+  const w = $('#work'); if (w){ w.classList.add('cool'); w.style.setProperty('--hot', 0); }
+  setSceneIngot(0, false);
+  setTimeout(showResult, 1000);
+}
+function showResult(){
+  if (!F) return;
+  const o = F.order, sc = F.sc;
+  const q = .25*sc.heat + .55*sc.forge + .2*sc.quench;
+  const stars = q >= .9 ? 5 : q >= .76 ? 4 : q >= .58 ? 3 : q >= .4 ? 2 : 1;
+  const ok = stars >= o.min;
+  let coins, rep = 0;
+  if (ok){
+    coins = Math.round(o.pay * (1 + .15*(stars - o.min)) * (1 + .1*S.up.sign) * (stars === 5 ? 1.2 : 1));
+    rep = o.rep + (stars === 5 ? Math.ceil(o.rep*.25) : 0);
+  } else coins = Math.round(o.pay * .2);
+  F.stage = 'result'; F.res = {stars, ok, coins, rep, q};
+  const pc = v => Math.round(v*100) + '%';
+  $('#forge').innerHTML = `<div class="fp"><div class="result">
+    <div class="work" style="--hot:0;background:radial-gradient(circle at 50% 55%,${MATS[o.mat].glow},transparent 70%)">${itemSVG(o.item, o.mat)}</div>
+    <div class="rinfo">
+      <div class="disp" style="font-size:18px">${itemName(o)}</div>
+      <div class="bigstars" id="bigstars">${'<span>★</span>'.repeat(5)}</div>
+      <div class="breakdown"><span>Нагрев <b>${pc(sc.heat)}</b></span><span>Ковка <b>${pc(sc.forge)}</b></span><span>Закалка <b>${pc(sc.quench)}</b></span></div>
+      <div class="verdict ${ok?'':'fail'}">${ok ? `<b>${o.cust}:</b> «${REACT[stars]}»` : `<b>${o.cust}</b> хмурится: нужно минимум ${o.min} ★. Вещь ушла перекупщику. Попробуйте ещё раз.`}</div>
+      <div class="gains"><span>${IC.coin} +${fmt(coins)}</span>${ok?`<span>${IC.rep} +${rep}</span>`:''}</div>
+      <div><button class="btn big ${ok?'gold':'sec'}" id="collectBtn" data-act="collect">${ok?'Отдать заказ':'Понятно'} <kbd style="margin-left:4px">Пробел</kbd></button></div>
+    </div></div></div>`;
+  const sp = $('#bigstars').children;
+  for (let i=0;i<stars;i++) setTimeout(() => { if (sp[i]) { sp[i].classList.add('on'); SND.star(i); } }, 250 + i*170);
+  setTimeout(() => { if (!ok) SND.fail(); else if (stars === 5) { SND.fanfare(); const [x,y] = svgPt(256,140); FX.sparks(x, y, 60, 1.2, 45); } }, 250 + stars*170);
+}
+function collect(){
+  if (!F || F.stage !== 'result') return;
+  const {ok, coins, rep, stars} = F.res, o = F.order;
+  S.coins += coins; S.stats.earned += coins;
+  flyCoins($('#collectBtn'), Math.min(14, 4 + Math.floor(coins/40)));
+  if (ok){
+    S.rep += rep; S.stats.orders++; if (stars === 5) S.stats.stars5++;
+    if (o.story) S.storyIdx++;
+    else { const i = S.fillers.findIndex(f => f.id === o.id); if (i >= 0) S.fillers[i] = newFiller(S.chapter); }
+    setTimeout(() => { const c = $('#repChip'); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }, 50);
+  }
+  S.active = null; F = null;
+  renderAll(); renderIdle(); save();
+  setTimeout(checkProgress, 500);
+}
+function checkProgress(){
+  if (F || $('#modal').classList.contains('on')) return;
+  const ch = S.chapter;
+  if (S.storyIdx < STORY[ch].length) return;
+  if (ch === CHAPTERS.length - 1){
+    if (!S.done){ S.done = true; save(); showEnding(); }
+    return;
+  }
+  if (S.rep >= CHAPTERS[ch+1].need){
+    S.chapter++; S.storyIdx = 0;
+    S.fillers = [newFiller(S.chapter), newFiller(S.chapter)];
+    save(); renderScene(); renderAll(); showChapter(S.chapter);
+  }
+}
+
+/* ---------------- игровой цикл ---------------- */
+let last = performance.now(), saveT = 0;
+function loop(now){
+  const dt = Math.min(.1, (now - last)/1000); last = now;
+  if (S){
+    S.stats.time += dt;
+    updateFurnace(dt);
+    if (F) updateForge(dt);
+    tickCoins(dt);
+    saveT += dt; if (saveT > 4){ saveT = 0; save(); }
+  }
+  FX.update(dt);
+  requestAnimationFrame(loop);
+}
+function updateForge(dt){
+  const n = $('#needle');
+  if (F.stage === 'heat'){
+    const H = F.h; if (H.done) return;
+    H.t += dt;
+    if (H.hold) H.temp += F.p.heatRate*dt*rand(.85, 1.15); else H.temp -= F.p.decay*dt;
+    H.temp = clamp(H.temp, 8, 100);
+    if (H.temp > H.max) H.over += dt; else if (H.temp >= H.min) H.in += dt;
+    if (H.temp >= 99 && !H.warned){ H.warned = true; const r = n.getBoundingClientRect(); floatText('Перегрев!', r.left, r.top - 6, 'miss'); SND.fail(); }
+    if (H.temp < 90) H.warned = false;
+    if (n) n.style.left = H.temp + '%';
+    const zp = $('#zprog'); if (zp) zp.style.width = clamp(H.in/F.p.need,0,1)*100 + '%';
+    const hl = $('#hlbl'); if (hl) hl.textContent = `${Math.min(H.in,F.p.need).toFixed(1)} / ${F.p.need} с`;
+    const w = $('#work'); if (w) w.style.setProperty('--hot', (H.temp/100*.95).toFixed(3));
+    setSceneIngot(H.temp/100, true);
+    if (H.in >= F.p.need){
+      H.done = true; setHold(false);
+      F.sc.heat = clamp(1 - H.over*.45 - Math.max(0, H.t - 3.2)*.1, .25, 1);
+      const r = n.getBoundingClientRect();
+      floatText(F.sc.heat > .85 ? 'Ровный жар!' : 'Нагрето', r.left, r.top - 6, F.sc.heat > .85 ? 'perfect' : 'good');
+      SND.ding();
+      setTimeout(() => { if (F && F.stage === 'heat') beginForge(); }, 500);
+    }
+  } else if (F.stage === 'forge'){
+    const G = F.g; if (G.lock > 0) G.lock -= dt;
+    if (G.i < G.n){
+      G.p += G.dir*G.speed*dt;
+      if (G.p > 1){ G.p = 2 - G.p; G.dir = -1; } if (G.p < 0){ G.p = -G.p; G.dir = 1; }
+    }
+    if (n) n.style.left = (G.p*100) + '%';
+    G.hot = Math.max(.4, G.hot - dt*.025);
+    const w = $('#work'); if (w) w.style.setProperty('--hot', G.hot.toFixed(3));
+    setSceneIngot(G.hot, true);
+  } else if (F.stage === 'quench'){
+    const Q = F.q;
+    if (Q.wait > 0){ Q.wait -= dt; return; }
+    if (!Q.done){
+      Q.p += F.p.qspeed*dt;
+      if (Q.p >= 1){ Q.p = 1; quench(); }
+      if (n) n.style.left = (Q.p*100) + '%';
+      const w = $('#work'); if (w) w.style.setProperty('--hot', (.75*(1-Q.p)).toFixed(3));
+      setSceneIngot(.75*(1-Q.p), true);
+    }
+  }
+}
+function setHold(v){
+  if (!F || F.stage !== 'heat') { SND.bellows(false); document.body.classList.remove('heating'); return; }
+  if (F.h.done) v = false;
+  F.h.hold = v; SND.bellows(v);
+  document.body.classList.toggle('heating', v);
+  const b = $('#bellowsBtn'); if (b) b.style.filter = v ? 'brightness(1.2)' : '';
+}
+
+/* ---------------- модальные окна ---------------- */
+function modal(html, cls = ''){ const m = $('#modal'); m.innerHTML = `<div class="mbox ${cls}">${html}</div>`; m.classList.add('on'); }
+function closeModal(){ $('#modal').classList.remove('on'); setTimeout(checkProgress, 400); }
+function showTitle(){
+  const has = !!localStorage.getItem(KEY) && S && (S.stats.orders > 0 || S.storyIdx > 0 || S.chapter > 0);
+  modal(`<div class="hero">${sceneSVG(null, true)}</div><div class="tbody">
+    <h1>КОВАЛЬ</h1><div class="tag2">Кузница медведя: от деревенских гвоздей до молота легенд</div>
+    <p>Раздувайте меха, бейте молотом в такт и закаляйте металл. Выполняйте заказы жителей, улучшайте кузницу и пройдите путь от лесной деревни до горных вершин.</p>
+    <div class="feat"><span>4 главы</span><span>37 сюжетных заказов</span><span>6 металлов</span><span>7 улучшений</span><span>~40 минут игры</span></div>
+    <div class="btns">${has ? `<button class="btn big gold" data-act="continue" data-primary="1">Продолжить</button><button class="btn big sec" data-act="newgame">Новая игра</button>` : `<button class="btn big gold" data-act="newgame" data-primary="1">Начать играть</button>`}<button class="btn big sec" data-act="howto">Как играть</button></div>
+    </div>`, 'title');
+}
+function howtoHTML(){
+  return `<div class="howto">
+    <div><i>1</i><span><b>Заказы.</b> Слева висят заказы. Золотой — сюжетный, он двигает историю. Остальные — от горожан: деньги и репутация.</span></div>
+    <div><i>2</i><span><b>Слитки.</b> Для каждого заказа нужны слитки металла. Купите руду в плавильне справа, и печь переплавит её.</span></div>
+    <div><i>3</i><span><b>Нагрев.</b> Держите <kbd>Пробел</kbd> или кнопку, чтобы раздувать меха. Держите жар в золотой зоне. Перегрев портит качество.</span></div>
+    <div><i>4</i><span><b>Ковка.</b> Бейте, когда маркер в оранжевой зоне. Яркий центр — идеальный удар.</span></div>
+    <div><i>5</i><span><b>Закалка.</b> Опустите вещь в чан, когда маркер в голубой зоне.</span></div>
+    <div><i>6</i><span><b>Звёзды.</b> Качество от 1 до 5 ★. У каждого заказа есть минимум. Чем больше звёзд, тем выше оплата. Улучшения в «Мастерской» облегчают ковку.</span></div></div>`;
+}
+function showChapter(i){
+  const C = CHAPTERS[i];
+  const newM = i === 0 ? C.mats : C.mats.filter(m => !CHAPTERS[i-1].mats.includes(m));
+  SND.fanfare();
+  modal(`<div class="kick">${C.sub}</div><h2>${C.name}</h2><p>${C.intro}</p>
+    <div class="feat">${newM.map(m => `<span>Новый металл: ${MATS[m].name}</span>`).join('')}<span>Сюжетных заказов: ${STORY[i].length}</span></div>
+    <div class="btns"><button class="btn big gold" data-act="close" data-primary="1">За работу!</button></div>`);
+}
+function showEnding(){
+  SND.fanfare();
+  const t = Math.round(S.stats.time/60);
+  modal(`<div class="kick">Финал</div><h2>Молот Коваля выкован!</h2>
+    <p>Горный дух поднял молот, и над вершинами прокатился звон. Теперь в каждой деревне, городе и дворце знают: лучший кузнец в мире — медведь.</p>
+    <div class="statgrid"><div><b>${S.stats.orders}</b><small>заказов выполнено</small></div><div><b>${S.stats.stars5}</b><small>шедевров на 5 ★</small></div>
+    <div><b>${S.stats.perfect}</b><small>идеальных ударов</small></div><div><b>${fmt(S.stats.earned)}</b><small>монет заработано</small></div>
+    <div><b>${t} мин</b><small>в кузнице</small></div><div><b>${fmt(S.rep)}</b><small>репутации</small></div></div>
+    <div class="btns"><button class="btn big gold" data-act="close" data-primary="1">Ковать дальше</button></div>`);
+}
+function showMenu(){
+  modal(`<h2>Меню</h2><p>Прогресс сохраняется автоматически в этом браузере.</p>${howtoHTML()}
+    <div class="btns"><button class="btn big gold" data-act="close" data-primary="1">Вернуться</button><button class="btn big sec" data-act="resetAsk">Начать заново</button></div>`);
+}
+
+/* ---------------- ввод ---------------- */
+const ACT = {
+  newgame(){
+    if (S && (S.stats.orders > 0) && !ACT._confirm){ ACT._confirm = true; return ACT.resetAsk(); }
+    ACT._confirm = false;
+    S = newState(); S.sound = SND.on; F = null; shownCoins = S.coins; ensureFillers(); save();
+    renderScene(); renderAll(); renderIdle(); showChapter(0);
+  },
+  continue(){ closeModal(); },
+  howto(){ modal(`<h2>Как играть</h2>${howtoHTML()}<div class="btns"><button class="btn big gold" data-act="backTitle" data-primary="1">Понятно</button></div>`); },
+  backTitle(){ showTitle(); },
+  close(){ closeModal(); },
+  menu(){ showMenu(); },
+  resetAsk(){ modal(`<h2>Начать заново?</h2><p>Весь прогресс кузницы будет удалён.</p><div class="btns"><button class="btn big" data-act="resetYes">Да, начать заново</button><button class="btn big sec" data-act="close" data-primary="1">Отмена</button></div>`); },
+  resetYes(){ ACT._confirm = true; ACT.newgame(); },
+  sound(){ S.sound = !S.sound; SND.set(S.sound); renderTop(); save(); },
+  tab(d){ sideTab = d.t; SND.click(); renderSide(); },
+  take(d){ startOrder(d.id); },
+  buyfor(d){
+    const o = boardOrders().find(x => x.id === d.id); if (!o) return;
+    const miss = o.qty - S.ing[o.mat] - queued(o.mat);
+    if (miss > 0) enqueue(o.mat, miss);
+    if (sideTab !== 'furnace') sideTab = 'furnace';
+    renderAll();
+  },
+  buy(d){ enqueue(d.m, +d.n); renderAll(); },
+  up(d){
+    const u = UPS.find(x => x.k === d.k), l = S.up[u.k], c = u.cost[l];
+    if (l >= u.cost.length || S.coins < c) return;
+    S.coins -= c; S.up[u.k]++; SND.fanfare();
+    toast(`${IC.rep} ${u.name}: уровень ${S.up[u.k]}`);
+    if (F && F.stage !== 'result') { /* новые параметры со следующего заказа */ }
+    renderAll(); save();
+  },
+  decline(d){
+    if (F && F.order.id === d.id) return;
+    const i = S.fillers.findIndex(f => f.id === d.id); if (i < 0) return;
+    S.fillers[i] = newFiller(S.chapter); SND.click(); renderOrders(); save();
+  },
+  collect(){ collect(); },
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const f = ACT[b.dataset.act]; if (f){ f(b.dataset, b); b.blur && b.blur(); }
+});
+document.addEventListener('pointerdown', e => {
+  SND.init(); SND.set(S ? S.sound : true);
+  if (!F || $('#modal').classList.contains('on')) return;
+  const inForge = e.target.closest('#forge') || e.target.closest('.scene-wrap');
+  if (F.stage === 'heat' && (e.target.closest('[data-hold]') || inForge)){ setHold(true); e.preventDefault(); }
+  else if (F.stage === 'forge' && inForge){ strike(); e.preventDefault(); }
+  else if (F.stage === 'quench' && inForge){ quench(); e.preventDefault(); }
+});
+addEventListener('pointerup', () => setHold(false));
+addEventListener('pointercancel', () => setHold(false));
+addEventListener('blur', () => setHold(false));
+addEventListener('keydown', e => {
+  if (e.code !== 'Space' && e.code !== 'Enter') return;
+  e.preventDefault(); SND.init();
+  if ($('#modal').classList.contains('on')){
+    if (!e.repeat){ const p = $('#modal [data-primary]'); if (p) p.click(); }
+    return;
+  }
+  if (!F) return;
+  if (F.stage === 'heat') setHold(true);
+  else if (e.repeat) return;
+  else if (F.stage === 'forge') strike();
+  else if (F.stage === 'quench') quench();
+  else if (F.stage === 'result') collect();
+});
+addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'Enter'){ e.preventDefault(); setHold(false); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden){ setHold(false); save(); } });
+
+/* ---------------- старт ---------------- */
+function boot(){
+  FX.init();
+  S = load();
+  const fresh = !S;
+  if (!S) S = newState();
+  if (S.active){ S.ing[S.active.mat] += S.active.qty; S.active = null; }
+  SND.on = S.sound; shownCoins = S.coins;
+  ensureFillers();
+  renderScene(); renderAll(); renderIdle();
+  showTitle();
+  requestAnimationFrame(loop);
+  window.KOVAL = {get S(){return S}, get F(){return F}, startOrder, strike, quench, collect, checkProgress, renderAll, STORY, CHAPTERS};
+}
+boot();
+</script>
+</body>
+</html>
